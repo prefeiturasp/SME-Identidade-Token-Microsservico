@@ -4,6 +4,7 @@ from typing import Any
 
 from rest_framework import serializers
 
+from apps.perfil.api.serializers import CodigoPermissaoLegadoSerializer
 from apps.recuperacao_senha.api.serializers import SistemaRecuperacaoSerializer
 
 
@@ -118,6 +119,11 @@ class PushBatchSerializer(serializers.Serializer):
 
     id_execucao = serializers.UUIDField(required=False, allow_null=True)
     usuarios = AtributoComplementarUsuarioEntradaSerializer(many=True)
+    codigos_permissoes_sgp = CodigoPermissaoLegadoSerializer(
+        many=True,
+        required=False,
+        help_text="Substitui o catalogo completo de codigos legados do SGP.",
+    )
     sistemas_recuperacao_senha = SistemaRecuperacaoSerializer(
         many=True, required=False
     )

@@ -14,5 +14,6 @@ arquitetura/visao_geral
 arquitetura/fluxo_token_enriquecido
 controle/index
 recuperacao-senha
+permissoes-perfil-sgp
 api
 ```
