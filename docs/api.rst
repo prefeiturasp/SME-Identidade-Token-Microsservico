@@ -29,6 +29,9 @@ Perfil
 .. automodule:: apps.perfil.models
    :members:
 
+.. automodule:: apps.perfil.services
+   :members:
+
 .. automodule:: apps.perfil.api.views
    :members:
 

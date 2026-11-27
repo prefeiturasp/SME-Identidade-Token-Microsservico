@@ -16,6 +16,7 @@ from apps.atributos_complementares.api.serializers import (
     PushBatchSerializer,
 )
 from apps.atributos_complementares.servicos import sincronizar_lote
+from apps.perfil.services import sincronizar_codigos_permissoes_sgp
 from apps.recuperacao_senha.services.sistemas import sincronizar_sistemas
 
 _TAG = ["ETL"]
@@ -30,8 +31,8 @@ class PushBatchAtributosView(APIView):
         description=(
             "Cria ou atualiza, em lote, os atributos complementares "
             "(cargo, lotação, DRE/UE, vínculos) de usuários e, quando "
-            "informados, os sistemas de recuperação de senha. Todas as "
-            "seções são validadas antes da gravação."
+            "informados, os sistemas de recuperação de senha e o catálogo "
+            "de permissões SGP. As seções são validadas antes da gravação."
         ),
         request=PushBatchSerializer,
         responses={
@@ -60,6 +61,12 @@ class PushBatchAtributosView(APIView):
                 serializer.validated_data["usuarios"],
                 id_execucao=serializer.validated_data.get("id_execucao"),
             )
+            if "codigos_permissoes_sgp" in serializer.validated_data:
+                resultado["codigos_permissoes_sgp"] = (
+                    sincronizar_codigos_permissoes_sgp(
+                        serializer.validated_data["codigos_permissoes_sgp"]
+                    )
+                )
             if "sistemas_recuperacao_senha" in serializer.validated_data:
                 resultado["sistemas_recuperacao_senha"] = sincronizar_sistemas(
                     serializer.validated_data["sistemas_recuperacao_senha"]
