@@ -2,9 +2,18 @@
 
 from django.urls import path
 
-from .views import ProjecaoUsuarioView, SistemasUsuarioView
+from .views import (
+    ProjecaoUsuarioView,
+    SistemasUsuarioView,
+    TraduzirPermissoesSgpView,
+)
 
 urlpatterns = [
+    path(
+        "perfis/sgp/permissoes/traduzir/",
+        TraduzirPermissoesSgpView.as_view(),
+        name="traduzir-permissoes-sgp",
+    ),
     path(
         "perfis/<uuid:usuario_id>/",
         ProjecaoUsuarioView.as_view(),

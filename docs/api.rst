@@ -29,6 +29,9 @@ Perfil
 .. automodule:: apps.perfil.models
    :members:
 
+.. automodule:: apps.perfil.services
+   :members:
+
 .. automodule:: apps.perfil.api.views
    :members:
 
@@ -36,6 +39,26 @@ Perfil
    :members:
 
 .. automodule:: apps.perfil.api.urls
+   :members:
+
+Recuperação de senha
+--------------------
+
+.. autoclass:: apps.recuperacao_senha.dtos.UsuarioIdentidade
+
+.. automodule:: apps.recuperacao_senha.models
+   :members:
+
+.. automodule:: apps.recuperacao_senha.services.recuperacao_senha
+   :members:
+
+.. automodule:: apps.recuperacao_senha.api.views
+   :members:
+
+.. automodule:: apps.recuperacao_senha.services.sistemas
+   :members:
+
+.. automodule:: apps.recuperacao_senha.api.serializers
    :members:
 
 Cache
