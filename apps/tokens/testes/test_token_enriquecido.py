@@ -10,7 +10,7 @@ from django.test import TestCase, override_settings
 
 from apps.tokens.token_enriquecido import compor_token_enriquecido
 
-_CONTA_KEYCLOAK = {
+_CONTA_IDENTIDADE = {
     "kc_user_id": "5c29cc47-...",
     "username": "1234567",
     "nome": "FULANO DE TAL",
@@ -89,7 +89,7 @@ class TestComporTokenEnriquecido(TestCase):
         mock_obter_chave_privada.return_value = _PRIVATE_KEY_PEM
 
         token, _, permissoes = compor_token_enriquecido(
-            _CONTA_KEYCLOAK,
+            _CONTA_IDENTIDADE,
             _criar_projecao_usuario(),
             perfil="professor",
         )
@@ -154,7 +154,7 @@ class TestComporTokenEnriquecido(TestCase):
         mock_obter_chave_privada.return_value = _PRIVATE_KEY_PEM
 
         token, _, permissoes = compor_token_enriquecido(
-            _CONTA_KEYCLOAK,
+            _CONTA_IDENTIDADE,
             None,
         )
 
@@ -198,7 +198,7 @@ class TestComporTokenEnriquecido(TestCase):
         mock_obter_chave_privada.return_value = _PRIVATE_KEY_PEM
 
         token, _, permissoes = compor_token_enriquecido(
-            _CONTA_KEYCLOAK,
+            _CONTA_IDENTIDADE,
             _criar_projecao_usuario(),
         )
 
@@ -230,7 +230,7 @@ class TestComporTokenEnriquecido(TestCase):
         antes = datetime.now(UTC)
 
         token, expiracao, permissoes = compor_token_enriquecido(
-            _CONTA_KEYCLOAK,
+            _CONTA_IDENTIDADE,
             None,
         )
 
@@ -266,7 +266,7 @@ class TestComporTokenEnriquecido(TestCase):
         mock_obter_chave_privada.return_value = _PRIVATE_KEY_PEM
 
         token, _, _ = compor_token_enriquecido(
-            _CONTA_KEYCLOAK,
+            _CONTA_IDENTIDADE,
             None,
         )
 
@@ -296,7 +296,7 @@ class TestComporTokenEnriquecido(TestCase):
         mock_obter_chave_privada.return_value = _PRIVATE_KEY_PEM
 
         token, _, permissoes = compor_token_enriquecido(
-            _CONTA_KEYCLOAK,
+            _CONTA_IDENTIDADE,
             _criar_projecao_usuario(),
         )
 
@@ -327,7 +327,7 @@ class TestComporTokenEnriquecido(TestCase):
         projecao.atributos_complementares.first.return_value = None
 
         token, _, _ = compor_token_enriquecido(
-            _CONTA_KEYCLOAK,
+            _CONTA_IDENTIDADE,
             projecao,
         )
 

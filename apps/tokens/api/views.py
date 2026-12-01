@@ -67,7 +67,7 @@ class TokenEnriquecidoView(APIView):
         summary="Gerar token enriquecido",
         description=(
             "Gera um JWT enriquecido utilizando os dados da conta "
-            "Keycloak e a projeção de autorização do usuário. "
+            "fornecidos pelo Gateway e a projeção de autorização do usuário. "
             "Retorna também as permissões associadas ao usuário."
         ),
         request=TokenEnriquecidoRequestSerializer,
@@ -87,7 +87,7 @@ class TokenEnriquecidoView(APIView):
         juntamente com sua data de expiração.
 
         Args:
-            request: Requisição HTTP contendo os dados da conta Keycloak.
+            request: Requisição HTTP com a conta fornecida pelo Gateway.
             usuario_id: Identificador único do usuário.
 
         Returns:
@@ -106,7 +106,7 @@ class TokenEnriquecidoView(APIView):
 
         resposta = TokenEnriquecidoService.gerar(
             usuario_id=usuario_id,
-            conta_keycloak=serializer.validated_data,
+            conta_identidade=serializer.validated_data,
             perfil=serializer.validated_data.get("perfil"),
             sistema_id=serializer.validated_data.get("sistema_id"),
         )

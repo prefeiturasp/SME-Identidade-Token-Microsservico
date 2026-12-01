@@ -111,7 +111,7 @@ class TestTokenEnriquecidoView:
 
         mock_gerar.assert_called_once_with(
             usuario_id=usuario_id,
-            conta_keycloak={
+            conta_identidade={
                 "kc_user_id": kc_user_id,
                 "username": payload["username"],
                 "nome": payload["nome"],
@@ -169,7 +169,7 @@ class TestTokenEnriquecidoView:
         assert response.status_code == status.HTTP_200_OK
         mock_gerar.assert_called_once_with(
             usuario_id=usuario_id,
-            conta_keycloak={
+            conta_identidade={
                 "kc_user_id": kc_user_id,
                 "username": payload["username"],
                 "nome": payload["nome"],
@@ -220,7 +220,7 @@ class TestTokenEnriquecidoView:
         assert response.status_code == status.HTTP_200_OK
         mock_gerar.assert_called_once_with(
             usuario_id=usuario_id,
-            conta_keycloak={
+            conta_identidade={
                 "kc_user_id": kc_user_id,
                 "username": payload["username"],
                 "nome": payload["nome"],

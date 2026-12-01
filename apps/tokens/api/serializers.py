@@ -31,13 +31,14 @@ class TokenEnriquecidoRequestSerializer(serializers.Serializer):
     """Representa os dados utilizados para geração do JWT enriquecido.
 
     Attributes:
-        kc_user_id: Identificador do usuário no Keycloak.
+        kc_user_id: ID da conta fornecido pelo Gateway; nome mantido
+            por compatibilidade com o contrato existente.
         username: Usuário/login da conta.
         nome: Nome completo do usuário.
         email: E-mail do usuário.
         ativo: Indica se a conta está ativa.
-        cpf: CPF do usuário, quando cadastrado no Keycloak.
-        rf: Registro funcional do usuário, quando cadastrado no Keycloak.
+        cpf: CPF do usuário, quando informado pelo Gateway.
+        rf: Registro funcional do usuário, quando informado pelo Gateway.
         perfil: Identificador do perfil selecionado, quando já houver
             um perfil escolhido (ausente no momento do login).
         sistema_id: Identificador do sistema, quando informado.

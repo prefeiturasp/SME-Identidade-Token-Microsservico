@@ -45,14 +45,14 @@ def _vinculos_funcionais(
 
 
 def compor_token_enriquecido(
-    conta_keycloak: dict[str, Any],
+    conta_identidade: dict[str, Any],
     projecao_usuario: ProjecaoUsuario | None,
     perfil: str | None = None,
 ) -> tuple[str, datetime, list[dict[str, Any]]]:
     """Compõe e assina um JWT enriquecido.
 
     Args:
-        conta_keycloak: Dados da conta retornados pelo Keycloak.
+        conta_identidade: Dados normalizados da conta fornecidos pelo Gateway.
         projecao_usuario: Projeção do usuário utilizada para enriquecer token.
         perfil: Identificador do perfil selecionado.
 
@@ -68,11 +68,11 @@ def compor_token_enriquecido(
         "iss": _ISSUER,
         "iat": int(agora.timestamp()),
         "exp": int(expiracao.timestamp()),
-        "sub": str(conta_keycloak.get("kc_user_id", "")),
-        "preferred_username": conta_keycloak.get("username", ""),
-        "email": conta_keycloak.get("email"),
-        "rf": conta_keycloak.get("rf"),
-        "cpf": conta_keycloak.get("cpf"),
+        "sub": str(conta_identidade.get("kc_user_id", "")),
+        "preferred_username": conta_identidade.get("username", ""),
+        "email": conta_identidade.get("email"),
+        "rf": conta_identidade.get("rf"),
+        "cpf": conta_identidade.get("cpf"),
         "perfis": [],
         "permissoes": [],
     }
