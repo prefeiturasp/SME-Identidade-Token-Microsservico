@@ -20,7 +20,7 @@ class TokenEnriquecidoService:
     @staticmethod
     def gerar(
         usuario_id: UUID,
-        conta_keycloak: dict,
+        conta_identidade: dict,
         perfil: str | None,
         sistema_id: str | None,
     ) -> dict:
@@ -35,7 +35,7 @@ class TokenEnriquecidoService:
 
         Args:
             usuario_id: Identificador único do usuário.
-            conta_keycloak: Dados da conta autenticada no Keycloak.
+            conta_identidade: Conta autenticada fornecida pelo Gateway.
             perfil: Perfil selecionado para composição do token.
             sistema_id: Sistema utilizado para filtrar as permissões,
                 quando informado.
@@ -83,7 +83,7 @@ class TokenEnriquecidoService:
         )
 
         token, expiracao, permissoes = compor_token_enriquecido(
-            conta_keycloak=conta_keycloak,
+            conta_identidade=conta_identidade,
             projecao_usuario=projecao_usuario,
             perfil=perfil,
         )

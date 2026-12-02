@@ -31,7 +31,7 @@ class TokenEnriquecidoServiceTest(SimpleTestCase):
 
         resultado = TokenEnriquecidoService.gerar(
             usuario_id=usuario_id,
-            conta_keycloak={},
+            conta_identidade={},
             perfil=None,
             sistema_id=None,
         )
@@ -72,7 +72,7 @@ class TokenEnriquecidoServiceTest(SimpleTestCase):
 
         resultado = TokenEnriquecidoService.gerar(
             usuario_id=usuario_id,
-            conta_keycloak={},
+            conta_identidade={},
             perfil="ADMIN",
             sistema_id="102",
         )
@@ -98,7 +98,7 @@ class TokenEnriquecidoServiceTest(SimpleTestCase):
         )
 
         mock_compor.assert_called_once_with(
-            conta_keycloak={},
+            conta_identidade={},
             projecao_usuario=projecao,
             perfil="ADMIN",
         )

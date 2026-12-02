@@ -4,7 +4,7 @@
 
 O Token JWT Enriquecido é um JWT próprio da plataforma, emitido pelo **SME-Identidade-Token-Microsservico**.
 
-Seu objetivo é disponibilizar aos sistemas consumidores uma representação consolidada das informações de autorização do usuário, reunindo atributos provenientes do Keycloak e das projeções mantidas pelo Token-MS.
+Seu objetivo é disponibilizar aos sistemas consumidores uma representação consolidada das informações de autorização do usuário, reunindo os dados da conta normalizada fornecida pelo Gateway e das projeções mantidas pelo Token-MS.
 
 Esse token **não substitui** o Access Token emitido pelo Keycloak. O Keycloak continua sendo responsável pela autenticação dos usuários, enquanto o Token-MS é responsável pela composição e emissão do Token JWT Enriquecido.
 
@@ -200,12 +200,12 @@ A chave privada permanece exclusivamente no Token-MS e nunca deve ser compartilh
 
 ## Claims do Token
 
-O Token JWT Enriquecido reúne informações provenientes do Keycloak e das projeções mantidas pelo Token-MS.
+O Token JWT Enriquecido reúne a conta fornecida pelo Gateway e as projeções mantidas pelo Token-MS. O nome público `kc_user_id` é preservado por compatibilidade; o MS-Token não consulta o provedor de autenticação para compor essas claims.
 
 | Claim                                                | Origem                                                               |
 | ---------------------------------------------------- | -------------------------------------------------------------------- |
-| `sub`, `preferred_username`, `email`                 | Keycloak                                                             |
-| `rf`, `cpf`                                          | Keycloak (sobrescritos pela projeção do Token-MS, quando disponível) |
+| `sub`, `preferred_username`, `email`                 | Conta fornecida pelo Gateway                                         |
+| `rf`, `cpf`                                          | Conta fornecida pelo Gateway (sobrescritos pela projeção do Token-MS, quando disponível) |
 | `nome`, `situacao`, `dre_codigo`, `contrato_externo` | Token-MS                                                             |
 | `perfis`, `permissoes`                               | Token-MS                                                             |
 | `vinculos`                                           | Token-MS — vínculos funcionais vigentes do servidor (cargo base, cargo sobreposto, função/atividade), publicados pelo ETL |
