@@ -12,39 +12,6 @@ from apps.perfil.models import (
 )
 
 
-class AcessoModuloSerializer(serializers.Serializer):
-    """Valida o par de módulo e ação recebido do Gateway."""
-
-    modulo_id = serializers.IntegerField()
-    acao = serializers.ChoiceField(choices=[1, 2, 3, 4])
-
-
-class TraduzirPermissoesSerializer(serializers.Serializer):
-    """Recebe acessos normalizados, sem depender do provedor."""
-
-    acessos = AcessoModuloSerializer(many=True)
-
-
-class ListaCodigosPermissaoSerializer(serializers.ListSerializer):
-    """Valida a unicidade dos códigos na carga completa do catálogo."""
-
-    def validate(self, codigos: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """Rejeita códigos repetidos antes da persistência."""
-        ids = [item["codigo"] for item in codigos]
-        if len(ids) != len(set(ids)):
-            raise serializers.ValidationError("Código duplicado no lote.")
-        return codigos
-
-
-class CodigoPermissaoLegadoSerializer(AcessoModuloSerializer):
-    """Representa um código legado e seu par de módulo e ação."""
-
-    codigo = serializers.IntegerField(min_value=-(2**31), max_value=2**31 - 1)
-
-    class Meta:
-        list_serializer_class = ListaCodigosPermissaoSerializer
-
-
 class PerfilUsuarioSerializer(serializers.ModelSerializer):
     """Representa os perfis associados a um usuário."""
 

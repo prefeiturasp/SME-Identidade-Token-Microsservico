@@ -16,7 +16,10 @@ from apps.atributos_complementares.api.serializers import (
     PushBatchSerializer,
 )
 from apps.atributos_complementares.servicos import sincronizar_lote
-from apps.perfil.services import sincronizar_codigos_permissoes_sgp
+from apps.autorizacao_sgp.services.sincronizacao import (
+    bloquear_catalogos_sgp,
+    sincronizar_codigos_permissoes_sgp,
+)
 from apps.recuperacao_senha.services.sistemas import sincronizar_sistemas
 
 _TAG = ["ETL"]
@@ -31,8 +34,9 @@ class PushBatchAtributosView(APIView):
         description=(
             "Cria ou atualiza, em lote, os atributos complementares "
             "(cargo, lotação, DRE/UE, vínculos) de usuários e, quando "
-            "informados, os sistemas de recuperação de senha e o catálogo "
-            "de permissões SGP. As seções são validadas antes da gravação."
+            "informados, os sistemas de recuperação de senha, o catálogo "
+            "de códigos SGP do contrato anterior. As seções "
+            "são validadas antes da gravação."
         ),
         request=PushBatchSerializer,
         responses={
@@ -52,11 +56,17 @@ class PushBatchAtributosView(APIView):
 
         Returns:
             Resposta HTTP com a contagem de registros processados.
+
+        Raises:
+            serializers.ValidationError: Se o lote for inválido.
+            django.db.DatabaseError: Se a persistência do lote falhar.
         """
         serializer = PushBatchSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         with transaction.atomic():
+            if "codigos_permissoes_sgp" in serializer.validated_data:
+                bloquear_catalogos_sgp()
             resultado: dict[str, Any] = sincronizar_lote(
                 serializer.validated_data["usuarios"],
                 id_execucao=serializer.validated_data.get("id_execucao"),
