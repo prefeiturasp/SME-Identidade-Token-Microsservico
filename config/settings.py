@@ -30,6 +30,8 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.autenticacao",
     "apps.perfil",
+    "apps.autorizacao_sgp",
+    "apps.parametros_sgp",
     "apps.atributos_complementares",
     "apps.tokens",
     "apps.cache",

@@ -19,44 +19,17 @@ from apps.perfil.api.serializers import (
     ProjecaoUsuarioReadSerializer,
     ProjecaoUsuarioSerializer,
     SistemasUsuarioResponseSerializer,
-    TraduzirPermissoesSerializer,
 )
 from apps.perfil.models import (
     ModuloPermissaoUsuario,
     PerfilUsuario,
     ProjecaoUsuario,
 )
-from apps.perfil.services import traduzir_permissoes_sgp
 from apps.tokens.services import TokenEnriquecidoService
 
 logger = logging.getLogger(__name__)
 
 _TAG = ["Perfil"]
-
-
-class TraduzirPermissoesSgpView(APIView):
-    """Traduz os acessos recebidos do Gateway para códigos legados."""
-
-    @extend_schema(
-        tags=_TAG,
-        summary="Traduzir permissões para o contrato SGP",
-        request=TraduzirPermissoesSerializer,
-        responses={200: {"type": "array", "items": {"type": "integer"}}},
-    )
-    def post(self, request: Request) -> Response:
-        """Retorna os códigos correspondentes aos módulos e ações recebidos.
-
-        Args:
-            request: Acessos normalizados fornecidos pelo Gateway.
-
-        Returns:
-            Lista de códigos do catálogo local do EOL DB APOIO.
-        """
-        entrada = TraduzirPermissoesSerializer(data=request.data)
-        entrada.is_valid(raise_exception=True)
-        return Response(
-            traduzir_permissoes_sgp(entrada.validated_data["acessos"])
-        )
 
 
 class ProjecaoUsuarioView(APIView):

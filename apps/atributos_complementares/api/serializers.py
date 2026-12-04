@@ -4,7 +4,7 @@ from typing import Any
 
 from rest_framework import serializers
 
-from apps.perfil.api.serializers import CodigoPermissaoLegadoSerializer
+from apps.autorizacao_sgp.api.serializers import CodigoPermissaoSGPSerializer
 from apps.recuperacao_senha.api.serializers import SistemaRecuperacaoSerializer
 
 
@@ -115,15 +115,43 @@ class AtributoComplementarUsuarioEntradaSerializer(serializers.Serializer):
 
 
 class PushBatchSerializer(serializers.Serializer):
-    """Representa o lote do ETL com seções independentes por tipo de dado."""
+    """Recebe atributos de usuários e configurações existentes."""
 
     id_execucao = serializers.UUIDField(required=False, allow_null=True)
     usuarios = AtributoComplementarUsuarioEntradaSerializer(many=True)
-    codigos_permissoes_sgp = CodigoPermissaoLegadoSerializer(
+    codigos_permissoes_sgp = CodigoPermissaoSGPSerializer(
         many=True,
         required=False,
-        help_text="Substitui o catalogo completo de codigos legados do SGP.",
+        help_text="Compatibilidade com o lote anterior de códigos SGP.",
     )
     sistemas_recuperacao_senha = SistemaRecuperacaoSerializer(
         many=True, required=False
     )
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        """Recusa as tabelas que passaram ao endpoint de autorização.
+
+        Args:
+            attrs: Campos validados do lote de usuários.
+
+        Returns:
+            Lote compatível com os consumidores existentes.
+
+        Raises:
+            serializers.ValidationError: Se houver tabelas na rota incorreta.
+        """
+        campos_sgp = {
+            "grupos_sgp",
+            "grupos_cargos_sgp",
+            "grupos_funcoes_atividade_sgp",
+            "grupos_funcoes_externas_sgp",
+            "grupos_permissoes_sgp",
+            "parametros_sgp",
+            "autorizacao_sgp",
+        }
+        indevidos = campos_sgp.intersection(self.initial_data)
+        if indevidos:
+            raise serializers.ValidationError(
+                dict.fromkeys(indevidos, "Use autorizacao-sgp/push-batch/.")
+            )
+        return attrs
