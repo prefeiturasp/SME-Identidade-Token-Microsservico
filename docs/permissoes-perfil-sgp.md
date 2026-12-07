@@ -74,17 +74,17 @@ Exemplo de resposta:
 
 ## Permissões do Sondagem
 
-O serviço `traduzir_permissoes_sondagem(acessos)`, em
-`apps.autorizacao_sgp.services.grupos_e_permissoes`, traduz somente as ações
-concedidas nos módulos **16** (telas) e **17** (relatórios), no sistema **1000**.
+Use `POST /identidade-token/api/v1/autorizacao-sgp/permissoes/sondagem/traduzir/`
+para traduzir as concessões dos módulos **16** (telas) e **17** (relatórios)
+do sistema **1000**. A rota exige a API Key do MS-Token e aceita os mesmos
+formatos de `acessos` e códigos HTTP da tradução geral.
 
 Os acessos recebidos representam as concessões do perfil ativo no provedor
-de autorização. O serviço aplica as equivalências de recursos e ações,
-seleciona os módulos raiz e restringe a tradução aos módulos do Sondagem.
+de autorização. No formato por recurso, a tradução aplica as equivalências
+de origem e considera apenas módulos raiz.
 
 O retorno é uma lista de inteiros únicos e ordenados, vazia quando não há
-correspondências. A tradução geral do SGP mantém seu comportamento.
-Esta entrega disponibiliza somente o serviço interno, sem nova rota HTTP.
+correspondências.
 
 ## Consulta dos códigos cadastrados
 
