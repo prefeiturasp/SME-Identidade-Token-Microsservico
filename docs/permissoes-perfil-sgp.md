@@ -2,9 +2,8 @@
 
 ## Objetivo
 
-Traduzir os acessos consultados pelo Gateway para os códigos do contrato
-legado. O MS-Token mantém o catálogo do EOL DB APOIO; as concessões por
-perfil ficam no provedor de autorização, consultado pelo Gateway.
+Traduzir as permissões obtidas do provedor de autorização para os códigos
+do contrato legado, usando o catálogo do EOL DB APOIO.
 
 O catálogo é persistido em `autorizacao_sgp.CodigoPermissaoSGP`.
 A associação `PermissaoGrupoSGP`, correspondente a `public.permissoes`
@@ -18,15 +17,44 @@ A chamada exige a API Key do MS-Token, no cabeçalho definido por `API_KEY_HEADE
 ```json
 {
   "acessos": [
+    {
+      "recurso": {
+        "id": "recurso-10",
+        "atributos": {
+          "coresso_sis_id": ["1000"],
+          "coresso_mod_id": ["10"],
+          "modulo_raiz": ["true"]
+        }
+      },
+      "acoes": ["consultar", "alterar"]
+    }
+  ]
+}
+```
+
+O serviço recebe recursos e nomes de ações do provedor de autorização.
+O identificador `recurso.id` é preservado sem interpretação. Os atributos
+de origem relacionam o recurso ao sistema e ao módulo legados.
+
+A tradução considera somente o sistema **1000** e recursos com
+`modulo_raiz` igual a `true`. Converte `consultar` em **1**, `inserir` em
+**2**, `excluir` em **3** e `alterar` em **4**, e consulta o catálogo local
+para cada combinação de módulo e ação. Combinações sem código são ignoradas.
+Atributos ausentes ou ambíguos e ações sem equivalência retornam `400`.
+
+Para compatibilidade, o endpoint também aceita o formato anterior:
+
+```json
+{
+  "acessos": [
     {"modulo_id": 10, "acao": 1},
     {"modulo_id": 10, "acao": 4}
   ]
 }
 ```
 
-As ações são `1` consultar, `2` inserir, `3` excluir e `4` alterar.
-Cada par de módulo e ação é traduzido exatamente, sem combinar ações
-de módulos diferentes. Pares sem código correspondente são ignorados.
+Os formatos podem coexistir na lista, mas cada item deve usar apenas um
+deles. O formato numérico pressupõe que os acessos já foram selecionados.
 
 O catálogo também preserva códigos de APOIO com módulo CoreSSO nulo para
 manter suas associações com grupos. Esses registros não participam da
@@ -35,7 +63,7 @@ tradução de acessos.
 | HTTP | Comportamento |
 | --- | --- |
 | `200` | Lista de códigos inteiros, únicos e ordenados; pode ser vazia. |
-| `400` | Corpo ou ação inválidos. |
+| `400` | Corpo, atributos de origem ou ação inválidos. |
 | `401` | API Key ausente ou inválida. |
 
 Exemplo de resposta:
@@ -43,6 +71,20 @@ Exemplo de resposta:
 ```json
 [101, 104]
 ```
+
+## Permissões do Sondagem
+
+O serviço `traduzir_permissoes_sondagem(acessos)`, em
+`apps.autorizacao_sgp.services.grupos_e_permissoes`, traduz somente as ações
+concedidas nos módulos **16** (telas) e **17** (relatórios), no sistema **1000**.
+
+Os acessos recebidos representam as concessões do perfil ativo no provedor
+de autorização. O serviço aplica as equivalências de recursos e ações,
+seleciona os módulos raiz e restringe a tradução aos módulos do Sondagem.
+
+O retorno é uma lista de inteiros únicos e ordenados, vazia quando não há
+correspondências. A tradução geral do SGP mantém seu comportamento.
+Esta entrega disponibiliza somente o serviço interno, sem nova rota HTTP.
 
 ## Consulta dos códigos cadastrados
 
