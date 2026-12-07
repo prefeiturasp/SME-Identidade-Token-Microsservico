@@ -10,7 +10,7 @@ A associação `PermissaoGrupoSGP`, correspondente a `public.permissoes`
 de APOIO, é reservada para compatibilidade e não é usada na tradução nem
 na decisão de acesso.
 
-## Endpoint `POST /identidade-token/api/v1/autorizacao-sgp/permissoes/`
+## Endpoint `POST /identidade-token/api/v1/autorizacao-sgp/permissoes/traduzir/`
 
 A chamada exige a API Key do MS-Token, no cabeçalho definido por `API_KEY_HEADER`.
 
@@ -87,6 +87,9 @@ correspondências. A tradução geral do SGP mantém seu comportamento.
 Esta entrega disponibiliza somente o serviço interno, sem nova rota HTTP.
 
 ## Consulta dos códigos cadastrados
+
+Use `GET /identidade-token/api/v1/autorizacao-sgp/codigos-permissoes/`
+para consultar o catálogo, sem aplicar a tradução de permissões.
 
 O catálogo também pode ser consultado diretamente, com o ID local que
 identifica o código nas associações de grupo. Essa consulta retorna os dados

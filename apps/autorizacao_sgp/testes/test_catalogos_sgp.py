@@ -166,7 +166,7 @@ class TestCatalogosSGP(TestCase):
             is None
         )
         traducao = self.cliente.post(
-            BASE + "autorizacao-sgp/permissoes/",
+            BASE + "autorizacao-sgp/permissoes/traduzir/",
             {"acessos": [{"modulo_id": 99, "acao": 1}]},
             format="json",
         )

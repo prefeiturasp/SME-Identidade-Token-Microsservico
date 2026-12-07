@@ -44,12 +44,12 @@ from apps.autorizacao_sgp.services.sincronizacao import (
 _TAG = ["Autorização SGP"]
 
 
-class PermissoesSGPView(APIView):
+class TraduzirPermissoesSGPView(APIView):
     """Traduz concessões do provedor de autorização para códigos legados."""
 
     @extend_schema(
         tags=_TAG,
-        summary="Consultar códigos de permissão do SGP",
+        summary="Traduzir permissões para os códigos do SGP",
         request=TraduzirPermissoesSerializer,
         responses={200: {"type": "array", "items": {"type": "integer"}}},
     )

@@ -15,7 +15,7 @@ from apps.autorizacao_sgp.services.sincronizacao import (
 )
 
 BATCH = "/identidade-token/api/v1/etl/push-batch"
-URL = "/identidade-token/api/v1/autorizacao-sgp/permissoes/"
+URL = "/identidade-token/api/v1/autorizacao-sgp/permissoes/traduzir/"
 CODIGOS = [
     {"codigo": 10, "modulo_id": 1, "acao": 1},
     {"codigo": 11, "modulo_id": 1, "acao": 4},
