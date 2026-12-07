@@ -41,15 +41,15 @@ from apps.autorizacao_sgp.services.sincronizacao import (
     sincronizar_lote_autorizacao_sgp,
 )
 
-_TAG = ["Autorizacao SGP"]
+_TAG = ["Autorização SGP"]
 
 
-class TraduzirPermissoesSgpView(APIView):
+class PermissoesSGPView(APIView):
     """Traduz concessões do provedor de autorização para códigos legados."""
 
     @extend_schema(
         tags=_TAG,
-        summary="Traduzir permissões para o contrato SGP",
+        summary="Consultar códigos de permissão do SGP",
         request=TraduzirPermissoesSerializer,
         responses={200: {"type": "array", "items": {"type": "integer"}}},
     )

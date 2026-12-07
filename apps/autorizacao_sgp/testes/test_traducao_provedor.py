@@ -14,7 +14,7 @@ from apps.autorizacao_sgp.services.grupos_e_permissoes import (
     traduzir_permissoes_sondagem,
 )
 
-URL = "/identidade-token/api/v1/perfis/sgp/permissoes/traduzir/"
+URL = "/identidade-token/api/v1/autorizacao-sgp/permissoes/"
 
 
 def acesso_recurso(

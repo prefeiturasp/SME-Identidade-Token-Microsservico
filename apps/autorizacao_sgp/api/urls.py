@@ -1,4 +1,4 @@
-"""Rotas de autorizacao SGP com contrato preservado."""
+"""Rotas da API de autorização SGP."""
 
 from django.urls import path
 
@@ -9,8 +9,8 @@ from .views import (
     GruposFuncoesExternasSGPView,
     GruposPermissoesSGPView,
     GruposSGPView,
+    PermissoesSGPView,
     PushBatchAutorizacaoSGPView,
-    TraduzirPermissoesSgpView,
 )
 
 urlpatterns = [
@@ -48,8 +48,8 @@ urlpatterns = [
         name="grupos-permissoes-sgp",
     ),
     path(
-        "perfis/sgp/permissoes/traduzir/",
-        TraduzirPermissoesSgpView.as_view(),
-        name="traduzir-permissoes-sgp",
+        "autorizacao-sgp/permissoes/",
+        PermissoesSGPView.as_view(),
+        name="permissoes-sgp",
     ),
 ]

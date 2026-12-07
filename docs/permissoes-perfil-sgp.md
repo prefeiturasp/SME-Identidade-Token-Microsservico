@@ -10,7 +10,7 @@ A associação `PermissaoGrupoSGP`, correspondente a `public.permissoes`
 de APOIO, é reservada para compatibilidade e não é usada na tradução nem
 na decisão de acesso.
 
-## Endpoint `POST /identidade-token/api/v1/perfis/sgp/permissoes/traduzir/`
+## Endpoint `POST /identidade-token/api/v1/autorizacao-sgp/permissoes/`
 
 A chamada exige a API Key do MS-Token, no cabeçalho definido por `API_KEY_HEADER`.
 
