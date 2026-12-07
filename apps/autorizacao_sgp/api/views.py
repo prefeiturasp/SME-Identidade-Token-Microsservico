@@ -1,5 +1,6 @@
 """Consultas de grupos e permissões SGP."""
 
+from collections.abc import Callable
 from typing import Any
 
 from django.db.models import QuerySet
@@ -36,12 +37,26 @@ from apps.autorizacao_sgp.models import (
 )
 from apps.autorizacao_sgp.services.grupos_e_permissoes import (
     traduzir_permissoes_sgp,
+    traduzir_permissoes_sondagem,
 )
 from apps.autorizacao_sgp.services.sincronizacao import (
     sincronizar_lote_autorizacao_sgp,
 )
 
 _TAG = ["Autorização SGP"]
+
+
+def _responder_traducao(
+    request: Request, traduzir: Callable[[list[dict[str, Any]]], list[int]]
+) -> Response:
+    """Valida os acessos e retorna os códigos do tradutor selecionado."""
+    entrada = TraduzirPermissoesSerializer(data=request.data)
+    entrada.is_valid(raise_exception=True)
+    try:
+        codigos = traduzir(entrada.validated_data["acessos"])
+    except ValueError as erro:
+        raise ValidationError({"acessos": str(erro)}) from erro
+    return Response(codigos)
 
 
 class TraduzirPermissoesSGPView(APIView):
@@ -54,26 +69,22 @@ class TraduzirPermissoesSGPView(APIView):
         responses={200: {"type": "array", "items": {"type": "integer"}}},
     )
     def post(self, request: Request) -> Response:
-        """Aplica as equivalências de recursos e ações para o contrato SGP.
+        """Aplica as equivalências de recursos e ações para o contrato SGP."""
+        return _responder_traducao(request, traduzir_permissoes_sgp)
 
-        Args:
-            request: Recursos e ações obtidos do provedor de autorização.
 
-        Returns:
-            Lista de códigos do catálogo local do EOL DB APOIO.
+class TraduzirPermissoesSondagemView(APIView):
+    """Traduz concessões para os códigos legados dos módulos do Sondagem."""
 
-        Raises:
-            serializers.ValidationError: Se os acessos forem inválidos.
-        """
-        entrada = TraduzirPermissoesSerializer(data=request.data)
-        entrada.is_valid(raise_exception=True)
-        try:
-            codigos = traduzir_permissoes_sgp(
-                entrada.validated_data["acessos"]
-            )
-        except ValueError as erro:
-            raise ValidationError({"acessos": str(erro)}) from erro
-        return Response(codigos)
+    @extend_schema(
+        tags=_TAG,
+        summary="Traduzir permissões para os códigos do Sondagem",
+        request=TraduzirPermissoesSerializer,
+        responses={200: {"type": "array", "items": {"type": "integer"}}},
+    )
+    def post(self, request: Request) -> Response:
+        """Aplica as equivalências para telas e relatórios do Sondagem."""
+        return _responder_traducao(request, traduzir_permissoes_sondagem)
 
 
 class ConsultaCatalogoSGPView(ListAPIView):
