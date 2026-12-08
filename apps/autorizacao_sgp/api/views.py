@@ -7,7 +7,7 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.generics import ListAPIView
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.serializers import Serializer
+from rest_framework.serializers import Serializer, ValidationError
 from rest_framework.views import APIView
 
 from apps.autorizacao_sgp.api.serializers import (
@@ -41,23 +41,23 @@ from apps.autorizacao_sgp.services.sincronizacao import (
     sincronizar_lote_autorizacao_sgp,
 )
 
-_TAG = ["Autorizacao SGP"]
+_TAG = ["Autorização SGP"]
 
 
-class TraduzirPermissoesSgpView(APIView):
-    """Traduz os acessos recebidos do Gateway para códigos legados."""
+class TraduzirPermissoesSGPView(APIView):
+    """Traduz concessões do provedor de autorização para códigos legados."""
 
     @extend_schema(
         tags=_TAG,
-        summary="Traduzir permissões para o contrato SGP",
+        summary="Traduzir permissões para os códigos do SGP",
         request=TraduzirPermissoesSerializer,
         responses={200: {"type": "array", "items": {"type": "integer"}}},
     )
     def post(self, request: Request) -> Response:
-        """Retorna os códigos correspondentes aos módulos e ações recebidos.
+        """Aplica as equivalências de recursos e ações para o contrato SGP.
 
         Args:
-            request: Acessos normalizados fornecidos pelo Gateway.
+            request: Recursos e ações obtidos do provedor de autorização.
 
         Returns:
             Lista de códigos do catálogo local do EOL DB APOIO.
@@ -67,9 +67,13 @@ class TraduzirPermissoesSgpView(APIView):
         """
         entrada = TraduzirPermissoesSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
-        return Response(
-            traduzir_permissoes_sgp(entrada.validated_data["acessos"])
-        )
+        try:
+            codigos = traduzir_permissoes_sgp(
+                entrada.validated_data["acessos"]
+            )
+        except ValueError as erro:
+            raise ValidationError({"acessos": str(erro)}) from erro
+        return Response(codigos)
 
 
 class ConsultaCatalogoSGPView(ListAPIView):

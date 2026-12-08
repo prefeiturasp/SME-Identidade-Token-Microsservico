@@ -2,6 +2,10 @@
 
 from typing import Any, cast
 
+from drf_spectacular.utils import (
+    PolymorphicProxySerializer,
+    extend_schema_field,
+)
 from rest_framework import serializers
 
 from apps.autorizacao_sgp.models import (
@@ -16,16 +20,84 @@ from apps.parametros_sgp.api.serializers import ParametroEntradaSGPSerializer
 
 
 class AcessoModuloSerializer(serializers.Serializer):
-    """Valida o par de módulo e ação recebido do Gateway."""
+    """Valida o formato numérico de permissão mantido por compatibilidade."""
 
     modulo_id = serializers.IntegerField()
     acao = serializers.ChoiceField(choices=[1, 2, 3, 4])
 
 
-class TraduzirPermissoesSerializer(serializers.Serializer):
-    """Recebe acessos normalizados, sem depender do provedor."""
+class RecursoAutorizacaoSerializer(serializers.Serializer):
+    """Identificador e atributos de origem de um recurso de autorização."""
 
-    acessos = AcessoModuloSerializer(many=True)
+    id = serializers.CharField(trim_whitespace=False)
+    atributos = serializers.DictField(
+        child=serializers.ListField(
+            child=serializers.CharField(trim_whitespace=False)
+        )
+    )
+
+
+class AcessoRecursoSerializer(serializers.Serializer):
+    """Ações concedidas sobre um recurso, sem equivalências numéricas."""
+
+    recurso = RecursoAutorizacaoSerializer()
+    acoes = serializers.ListField(
+        child=serializers.CharField(trim_whitespace=False), allow_empty=False
+    )
+
+
+@extend_schema_field(
+    PolymorphicProxySerializer(
+        component_name="AcessoPermissao",
+        serializers=[AcessoRecursoSerializer, AcessoModuloSerializer],
+        resource_type_field_name=None,
+    )
+)
+class AcessoPermissaoField(serializers.Field):
+    """Aceita recursos e ações ou o formato numérico de transição."""
+
+    def to_internal_value(self, data: Any) -> dict[str, Any]:
+        """Valida um acesso sem misturar os dois formatos.
+
+        Args:
+            data: Recurso e ações ou módulo e ação numéricos.
+
+        Returns:
+            Acesso validado no formato recebido.
+
+        Raises:
+            serializers.ValidationError: Se o formato estiver incompleto
+                ou combinar campos dos dois contratos.
+        """
+        if not isinstance(data, dict):
+            raise serializers.ValidationError("Acesso deve ser um objeto.")
+        recurso = bool({"recurso", "acoes"}.intersection(data))
+        legado = bool({"modulo_id", "acao"}.intersection(data))
+        if recurso and legado:
+            raise serializers.ValidationError(
+                "Formatos de acesso conflitantes."
+            )
+        tipo = AcessoRecursoSerializer if recurso else AcessoModuloSerializer
+        entrada = tipo(data=data)
+        entrada.is_valid(raise_exception=True)
+        return cast(dict[str, Any], entrada.validated_data)
+
+    def to_representation(self, value: Any) -> Any:
+        """Preserva a representação do acesso validado.
+
+        Args:
+            value: Acesso validado no formato recebido.
+
+        Returns:
+            Representação do acesso sem alterar suas equivalências.
+        """
+        return value
+
+
+class TraduzirPermissoesSerializer(serializers.Serializer):
+    """Recebe concessões com contrato independente do provedor."""
+
+    acessos = serializers.ListField(child=AcessoPermissaoField())
 
 
 class ListaCodigosPermissaoSerializer(serializers.ListSerializer):
