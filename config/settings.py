@@ -12,6 +12,13 @@ SECRET_KEY = os.getenv(
 )
 API_KEY = os.getenv("API_KEY", "dev-key-default")
 API_KEY_HEADER = os.getenv("API_KEY_HEADER", "X-API-Key")
+GATEWAY_MS_URL = os.getenv("GATEWAY_MS_URL", "")
+API_KEY_GATEWAY_MS = os.getenv("API_KEY_GATEWAY_MS", "")
+API_KEY_GATEWAY_MS_HEADER = os.getenv("API_KEY_GATEWAY_MS_HEADER", "X-API-Key")
+GATEWAY_MS_TIMEOUT = float(os.getenv("GATEWAY_MS_TIMEOUT", "5"))
+EOL_JWT_ISSUER = os.getenv("EOL_JWT_ISSUER")
+EOL_JWT_AUDIENCE = os.getenv("EOL_JWT_AUDIENCE")
+EOL_JWT_SIGNING_KEY = os.getenv("EOL_JWT_SIGNING_KEY")
 DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS = [
     host.strip() for host in os.getenv("DJANGO_ALLOWED_HOSTS", "*").split(",")

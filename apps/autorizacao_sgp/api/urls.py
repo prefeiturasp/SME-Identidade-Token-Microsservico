@@ -10,11 +10,15 @@ from .views import (
     GruposPermissoesSGPView,
     GruposSGPView,
     PushBatchAutorizacaoSGPView,
+    TokenSondagemView,
     TraduzirPermissoesSGPView,
     TraduzirPermissoesSondagemView,
 )
 
 urlpatterns = [
+    path(
+        "token/sondagem/", TokenSondagemView.as_view(), name="token-sondagem"
+    ),
     path(
         "autorizacao-sgp/push-batch/",
         PushBatchAutorizacaoSGPView.as_view(),
