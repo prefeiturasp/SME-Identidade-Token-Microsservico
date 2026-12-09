@@ -1,7 +1,6 @@
 """Consultas de grupos e permissões SGP."""
 
 import logging
-from collections.abc import Callable
 from typing import Any
 
 import jwt
@@ -47,7 +46,6 @@ from apps.autorizacao_sgp.models import (
 )
 from apps.autorizacao_sgp.services.grupos_e_permissoes import (
     traduzir_permissoes_sgp,
-    traduzir_permissoes_sondagem,
 )
 from apps.autorizacao_sgp.services.sincronizacao import (
     sincronizar_lote_autorizacao_sgp,
@@ -63,19 +61,6 @@ logger = logging.getLogger(__name__)
 _TAG = ["Autorização SGP"]
 
 
-def _responder_traducao(
-    request: Request, traduzir: Callable[[list[dict[str, Any]]], list[int]]
-) -> Response:
-    """Valida os acessos e retorna os códigos do tradutor selecionado."""
-    entrada = TraduzirPermissoesSerializer(data=request.data)
-    entrada.is_valid(raise_exception=True)
-    try:
-        codigos = traduzir(entrada.validated_data["acessos"])
-    except ValueError as erro:
-        raise ValidationError({"acessos": str(erro)}) from erro
-    return Response(codigos)
-
-
 class TraduzirPermissoesSGPView(APIView):
     """Traduz concessões do provedor de autorização para códigos legados."""
 
@@ -86,22 +71,29 @@ class TraduzirPermissoesSGPView(APIView):
         responses={200: {"type": "array", "items": {"type": "integer"}}},
     )
     def post(self, request: Request) -> Response:
-        """Aplica as equivalências de recursos e ações para o contrato SGP."""
-        return _responder_traducao(request, traduzir_permissoes_sgp)
+        """Traduz as permissões do perfil para os códigos do catálogo SGP.
 
+        Args:
+            request: Requisição com a lista de acessos por recurso e ação
+                ou por módulo e ação numéricos.
 
-class TraduzirPermissoesSondagemView(APIView):
-    """Traduz concessões para os códigos legados dos módulos do Sondagem."""
+        Returns:
+            Resposta HTTP 200 com os códigos de permissão únicos e ordenados.
+            A lista fica vazia quando o catálogo não contém correspondências.
 
-    @extend_schema(
-        tags=_TAG,
-        summary="Traduzir permissões para os códigos do Sondagem",
-        request=TraduzirPermissoesSerializer,
-        responses={200: {"type": "array", "items": {"type": "integer"}}},
-    )
-    def post(self, request: Request) -> Response:
-        """Aplica as equivalências para telas e relatórios do Sondagem."""
-        return _responder_traducao(request, traduzir_permissoes_sondagem)
+        Raises:
+            ValidationError: Se o formato dos acessos ou os dados usados
+                na tradução forem inválidos.
+        """
+        entrada = TraduzirPermissoesSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        try:
+            codigos = traduzir_permissoes_sgp(
+                entrada.validated_data["acessos"]
+            )
+        except ValueError as erro:
+            raise ValidationError({"acessos": str(erro)}) from erro
+        return Response(codigos)
 
 
 class TokenSondagemView(APIView):
@@ -120,7 +112,23 @@ class TokenSondagemView(APIView):
         },
     )
     def post(self, request: Request) -> Response:
-        """Traduz as concessões e devolve o JWT, sua expiração e permissões."""
+        """Gera o JWT da Sondagem após confirmar a conta no gateway.
+
+        Args:
+            request: Requisição autenticada com os dados da conta, o UUID
+                do perfil e a lista de acessos concedidos.
+
+        Returns:
+            Resposta HTTP 200 com o token, a expiração em UTC e as permissões.
+            Se o gateway indicar conta inválida, retorna HTTP 422 com o código
+            ``conta_invalida``. Falhas de comunicação, resposta inválida do
+            gateway, configuração incompleta ou falha de assinatura geram
+            HTTP 503.
+
+        Raises:
+            ValidationError: Se o corpo da requisição for inválido ou houver
+                erro na tradução dos acessos. A API responde com HTTP 400.
+        """
         entrada = TokenSondagemRequestSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
         try:

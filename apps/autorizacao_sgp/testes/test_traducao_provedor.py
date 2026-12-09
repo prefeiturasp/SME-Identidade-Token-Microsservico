@@ -15,9 +15,6 @@ from apps.autorizacao_sgp.services.grupos_e_permissoes import (
 )
 
 URL = "/identidade-token/api/v1/autorizacao-sgp/permissoes/traduzir/"
-URL_SONDAGEM = (
-    "/identidade-token/api/v1/autorizacao-sgp/permissoes/sondagem/traduzir/"
-)
 
 
 def acesso_recurso(
@@ -105,12 +102,6 @@ class TestTraducaoProvedor(TestCase):
 
     def test_sondagem_restringe_modulos_apos_a_equivalencia(self) -> None:
         """A consulta geral mantém módulos que não pertencem ao Sondagem."""
-        acessos = [acesso_recurso(10), acesso_recurso(16), acesso_recurso(17)]
-        assert traduzir_permissoes_sgp(acessos) == [101, 161, 171]
-        assert traduzir_permissoes_sondagem(acessos) == [161, 171]
-
-    def test_endpoint_sondagem_traduz_apenas_seus_modulos(self) -> None:
-        """Traduz recursos e acessos numéricos com o recorte do Sondagem."""
         acessos = [
             acesso_recurso(10),
             {"modulo_id": 17, "acao": 4},
@@ -118,33 +109,8 @@ class TestTraducaoProvedor(TestCase):
             acesso_recurso(17, raiz=False),
             acesso_recurso(16),
         ]
-        resposta = self.cliente.post(
-            URL_SONDAGEM, {"acessos": acessos}, format="json"
-        )
-        assert resposta.status_code == 200
-        assert resposta.json() == [161, 174]
-        resposta = self.cliente.post(
-            URL_SONDAGEM, {"acessos": []}, format="json"
-        )
-        assert resposta.status_code == 200
-        assert resposta.json() == []
-
-    def test_endpoint_sondagem_rejeita_acessos_invalidos(self) -> None:
-        """Retorna 400 para erros de estrutura ou de equivalência."""
-        for acesso in [None, acesso_recurso(16, ["executar"])]:
-            with self.subTest(acesso=acesso):
-                resposta = self.cliente.post(
-                    URL_SONDAGEM, {"acessos": [acesso]}, format="json"
-                )
-                assert resposta.status_code == 400
-                assert "acessos" in resposta.json()
-
-    def test_endpoint_sondagem_exige_api_key(self) -> None:
-        """Protege a nova rota com a autenticação padrão do serviço."""
-        resposta = APIClient().post(
-            URL_SONDAGEM, {"acessos": []}, format="json"
-        )
-        assert resposta.status_code == 401
+        assert traduzir_permissoes_sgp(acessos) == [101, 161, 174]
+        assert traduzir_permissoes_sondagem(acessos) == [161, 174]
 
     def test_sem_correspondencia_no_catalogo(self) -> None:
         """Ignora módulo sem código e aceita ausência de concessões."""

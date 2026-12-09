@@ -12,7 +12,6 @@ from .views import (
     PushBatchAutorizacaoSGPView,
     TokenSondagemView,
     TraduzirPermissoesSGPView,
-    TraduzirPermissoesSondagemView,
 )
 
 urlpatterns = [
@@ -56,10 +55,5 @@ urlpatterns = [
         "autorizacao-sgp/permissoes/traduzir/",
         TraduzirPermissoesSGPView.as_view(),
         name="traduzir-permissoes-sgp",
-    ),
-    path(
-        "autorizacao-sgp/permissoes/sondagem/traduzir/",
-        TraduzirPermissoesSondagemView.as_view(),
-        name="traduzir-permissoes-sondagem",
     ),
 ]

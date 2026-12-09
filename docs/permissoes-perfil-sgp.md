@@ -74,25 +74,18 @@ Exemplo de resposta:
 
 ## Permissões do Sondagem
 
-Use `POST /identidade-token/api/v1/autorizacao-sgp/permissoes/sondagem/traduzir/`
-para traduzir as concessões dos módulos **16** (telas) e **17** (relatórios)
-do sistema **1000**. A rota exige a API Key do MS-Token e aceita os mesmos
-formatos de `acessos` e códigos HTTP da tradução geral.
-
-Os acessos recebidos representam as concessões do perfil ativo no provedor
-de autorização. No formato por recurso, a tradução aplica as equivalências
-de origem e considera apenas módulos raiz.
-
-O retorno é uma lista de inteiros únicos e ordenados, vazia quando não há
-correspondências.
+Durante a emissão do JWT, o MS-Token traduz as concessões do perfil ativo
+para os códigos dos módulos **16** (telas) e **17** (relatórios) do sistema
+**1000**. No formato por recurso, a tradução considera apenas módulos raiz.
 
 ### Emissão do JWT da Sondagem
 
 `POST /identidade-token/api/v1/token/sondagem/` exige a API key padrão do
 ms-token e recebe `id_conta`, `login`, `nome`, `rf`, `perfil` (UUID) e
-`acessos` no mesmo formato da tradução. A cada emissão o serviço confirma
-o ID e o login no gateway, aplica a tradução dos módulos 16 e 17 e retorna
-`token`, `dataExpiracaoToken` (UTC) e `permissoes` (lista de inteiros).
+`acessos` nos mesmos formatos da tradução geral. A cada emissão, o serviço
+confirma o ID e o login no gateway e retorna `token`, `dataExpiracaoToken`
+(UTC) e `permissoes`. Essa lista contém códigos inteiros únicos e ordenados
+e fica vazia quando o catálogo não contém correspondências.
 Uma conta inválida retorna HTTP 422 com `{"codigo":"conta_invalida"}`.
 Falhas de comunicação ou uma resposta inválida do gateway retornam HTTP 503.
 

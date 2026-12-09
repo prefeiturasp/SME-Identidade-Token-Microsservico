@@ -64,7 +64,30 @@ def emitir_token_sondagem(
     perfil: UUID,
     acessos: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Confirma a conta e assina as permissões do perfil no formato legado."""
+    """Confirma a conta no gateway e emite o JWT legado da Sondagem.
+
+    Args:
+        id_conta: Identificador da conta no provedor de identidade.
+        login: Login confirmado junto com o identificador da conta.
+        nome: Nome do usuário incluído no token.
+        rf: Registro funcional do usuário, que pode estar vazio.
+        perfil: UUID do perfil ativo.
+        acessos: Concessões do perfil por recurso e ação ou por módulo
+            e ação numéricos.
+
+    Returns:
+        Dicionário com o JWT assinado com HS256 em ``token``, a expiração
+        em UTC (três horas após a emissão) em ``dataExpiracaoToken`` e os
+        códigos de permissão dos módulos 16 e 17 em ``permissoes``.
+
+    Raises:
+        ContaInvalidaError: Se o gateway indicar que a conta é inválida.
+        ConfirmacaoContaIndisponivelError: Se a consulta ao gateway falhar
+            ou sua resposta for inválida.
+        ImproperlyConfigured: Se faltar a configuração do gateway ou do JWT.
+        ValueError: Se os dados de um acesso impedirem a tradução para o SGP.
+        jwt.PyJWTError: Se a assinatura do token falhar.
+    """
     _confirmar_conta(id_conta, login)
     emissor = settings.EOL_JWT_ISSUER
     audiencia = settings.EOL_JWT_AUDIENCE
