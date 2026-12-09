@@ -187,7 +187,46 @@ def test_rejeita_pacote_invalido(gateway: Mock) -> None:
     gateway.assert_not_called()
 
 
-def test_configuracao_ausente(gateway: Mock, settings: Any) -> None:
-    """Exige a chave do JWT legado."""
-    settings.EOL_JWT_SIGNING_KEY = ""
+def test_rejeita_recurso_sem_origem(gateway: Mock) -> None:
+    """Devolve o erro da tradução no campo acessos após confirmar a conta."""
+    acesso = {"recurso": {"id": "16", "atributos": {}}, "acoes": ["consultar"]}
+    resposta = _emitir(acessos=[acesso])
+    gateway.assert_called_once()
+    assert resposta.status_code == 400
+    assert json.loads(resposta.content) == {
+        "acessos": "Recurso sem atributo de origem único."
+    }
+
+
+@pytest.mark.parametrize("campo", ["GATEWAY_MS_URL", "API_KEY_GATEWAY_MS"])
+def test_configuracao_gateway_ausente(
+    gateway: Mock, settings: Any, campo: str
+) -> None:
+    """Retorna 503 antes da consulta quando falta a URL ou a credencial."""
+    setattr(settings, campo, "")
     assert _emitir().status_code == 503
+    gateway.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "campo", ["EOL_JWT_ISSUER", "EOL_JWT_AUDIENCE", "EOL_JWT_SIGNING_KEY"]
+)
+def test_configuracao_jwt_ausente(
+    gateway: Mock, settings: Any, campo: str
+) -> None:
+    """Exige emissor, audiência e chave para assinar o JWT legado."""
+    setattr(settings, campo, "")
+    assert _emitir().status_code == 503
+    gateway.assert_called_once()
+
+
+def test_falha_na_assinatura(gateway: Mock) -> None:
+    """Retorna 503 sem entregar um token quando a assinatura falha."""
+    with patch(
+        "apps.autorizacao_sgp.services.token_sondagem.jwt.encode",
+        side_effect=jwt.InvalidKeyError,
+    ):
+        resposta = _emitir()
+    gateway.assert_called_once()
+    assert resposta.status_code == 503
+    assert resposta.content == b""
