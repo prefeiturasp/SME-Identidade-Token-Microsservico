@@ -86,6 +86,24 @@ de origem e considera apenas módulos raiz.
 O retorno é uma lista de inteiros únicos e ordenados, vazia quando não há
 correspondências.
 
+### Emissão do JWT da Sondagem
+
+`POST /identidade-token/api/v1/token/sondagem/` exige a API key padrão do
+ms-token e recebe `id_conta`, `login`, `nome`, `rf`, `perfil` (UUID) e
+`acessos` no mesmo formato da tradução. A cada emissão o serviço confirma
+o ID e o login no gateway, aplica a tradução dos módulos 16 e 17 e retorna
+`token`, `dataExpiracaoToken` (UTC) e `permissoes` (lista de inteiros).
+Uma conta inválida retorna HTTP 422 com `{"codigo":"conta_invalida"}`.
+Falhas de comunicação ou uma resposta inválida do gateway retornam HTTP 503.
+
+Configure `GATEWAY_MS_URL` com a origem do gateway, opcionalmente com o
+prefixo `/identidade-gateway`. A credencial `API_KEY_GATEWAY_MS` referencia
+a API key padrão do gateway. `API_KEY_GATEWAY_MS_HEADER` usa `X-API-Key`
+por padrão e `GATEWAY_MS_TIMEOUT` é expresso em segundos.
+Forneça ao ms-token os valores legados de `EOL_JWT_ISSUER`,
+`EOL_JWT_AUDIENCE` e `EOL_JWT_SIGNING_KEY` para preservar a validação
+dos tokens HS256 pela Sondagem.
+
 ## Consulta dos códigos cadastrados
 
 Use `GET /identidade-token/api/v1/autorizacao-sgp/codigos-permissoes/`
