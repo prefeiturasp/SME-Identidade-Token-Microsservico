@@ -1,9 +1,17 @@
 """Consultas de grupos e permissões SGP."""
 
+import logging
 from typing import Any
 
+import jwt
+from django.core.exceptions import ImproperlyConfigured
 from django.db.models import QuerySet
-from drf_spectacular.utils import extend_schema, extend_schema_view
+from drf_spectacular.utils import (
+    OpenApiResponse,
+    extend_schema,
+    extend_schema_view,
+)
+from rest_framework import status
 from rest_framework.generics import ListAPIView
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -24,6 +32,8 @@ from apps.autorizacao_sgp.api.serializers import (
     GrupoSGPSerializer,
     PermissaoGrupoSGPSerializer,
     PushBatchAutorizacaoSGPSerializer,
+    TokenSondagemRequestSerializer,
+    TokenSondagemResponseSerializer,
     TraduzirPermissoesSerializer,
 )
 from apps.autorizacao_sgp.models import (
@@ -40,6 +50,13 @@ from apps.autorizacao_sgp.services.grupos_e_permissoes import (
 from apps.autorizacao_sgp.services.sincronizacao import (
     sincronizar_lote_autorizacao_sgp,
 )
+from apps.autorizacao_sgp.services.token_sondagem import (
+    ConfirmacaoContaIndisponivelError,
+    ContaInvalidaError,
+    emitir_token_sondagem,
+)
+
+logger = logging.getLogger(__name__)
 
 _TAG = ["Autorização SGP"]
 
@@ -54,16 +71,19 @@ class TraduzirPermissoesSGPView(APIView):
         responses={200: {"type": "array", "items": {"type": "integer"}}},
     )
     def post(self, request: Request) -> Response:
-        """Aplica as equivalências de recursos e ações para o contrato SGP.
+        """Traduz as permissões do perfil para os códigos do catálogo SGP.
 
         Args:
-            request: Recursos e ações obtidos do provedor de autorização.
+            request: Requisição com a lista de acessos por recurso e ação
+                ou por módulo e ação numéricos.
 
         Returns:
-            Lista de códigos do catálogo local do EOL DB APOIO.
+            Resposta HTTP 200 com os códigos de permissão únicos e ordenados.
+            A lista fica vazia quando o catálogo não contém correspondências.
 
         Raises:
-            serializers.ValidationError: Se os acessos forem inválidos.
+            ValidationError: Se o formato dos acessos ou os dados usados
+                na tradução forem inválidos.
         """
         entrada = TraduzirPermissoesSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
@@ -74,6 +94,59 @@ class TraduzirPermissoesSGPView(APIView):
         except ValueError as erro:
             raise ValidationError({"acessos": str(erro)}) from erro
         return Response(codigos)
+
+
+class TokenSondagemView(APIView):
+    """Emite o pacote legado com a conta confirmada pelo gateway."""
+
+    @extend_schema(
+        tags=_TAG,
+        summary="Emitir dados de acesso da Sondagem",
+        request=TokenSondagemRequestSerializer,
+        responses={
+            200: TokenSondagemResponseSerializer,
+            400: OpenApiResponse(description="Pacote ou acessos inválidos."),
+            401: OpenApiResponse(description="API key ausente ou inválida."),
+            422: OpenApiResponse(description="Conta inválida."),
+            503: OpenApiResponse(description="Emissão indisponível."),
+        },
+    )
+    def post(self, request: Request) -> Response:
+        """Gera o JWT da Sondagem após confirmar a conta no gateway.
+
+        Args:
+            request: Requisição autenticada com os dados da conta, o UUID
+                do perfil e a lista de acessos concedidos.
+
+        Returns:
+            Resposta HTTP 200 com o token, a expiração em UTC e as permissões.
+            Se o gateway indicar conta inválida, retorna HTTP 422 com o código
+            ``conta_invalida``. Falhas de comunicação, resposta inválida do
+            gateway, configuração incompleta ou falha de assinatura geram
+            HTTP 503.
+
+        Raises:
+            ValidationError: Se o corpo da requisição for inválido ou houver
+                erro na tradução dos acessos. A API responde com HTTP 400.
+        """
+        entrada = TokenSondagemRequestSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        try:
+            dados = emitir_token_sondagem(**entrada.validated_data)
+        except ContaInvalidaError:
+            return Response({"codigo": "conta_invalida"}, status=422)
+        except (
+            ConfirmacaoContaIndisponivelError,
+            ImproperlyConfigured,
+            jwt.PyJWTError,
+        ) as erro:
+            logger.error(
+                "Falha na emissão da Sondagem (%s).", type(erro).__name__
+            )
+            return Response(status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except ValueError as erro:
+            raise ValidationError({"acessos": str(erro)}) from erro
+        return Response(TokenSondagemResponseSerializer(dados).data)
 
 
 class ConsultaCatalogoSGPView(ListAPIView):

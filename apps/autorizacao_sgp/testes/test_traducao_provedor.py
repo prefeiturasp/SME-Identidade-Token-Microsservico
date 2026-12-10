@@ -45,7 +45,7 @@ def acesso_recurso(
 
 @override_settings(API_KEY="teste")
 class TestTraducaoProvedor(TestCase):
-    """Confere a tradução e a compatibilidade do endpoint existente."""
+    """Confere os contratos de tradução do SGP e do Sondagem."""
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -102,9 +102,15 @@ class TestTraducaoProvedor(TestCase):
 
     def test_sondagem_restringe_modulos_apos_a_equivalencia(self) -> None:
         """A consulta geral mantém módulos que não pertencem ao Sondagem."""
-        acessos = [acesso_recurso(10), acesso_recurso(16), acesso_recurso(17)]
-        assert traduzir_permissoes_sgp(acessos) == [101, 161, 171]
-        assert traduzir_permissoes_sondagem(acessos) == [161, 171]
+        acessos = [
+            acesso_recurso(10),
+            {"modulo_id": 17, "acao": 4},
+            acesso_recurso(16),
+            acesso_recurso(17, raiz=False),
+            acesso_recurso(16),
+        ]
+        assert traduzir_permissoes_sgp(acessos) == [101, 161, 174]
+        assert traduzir_permissoes_sondagem(acessos) == [161, 174]
 
     def test_sem_correspondencia_no_catalogo(self) -> None:
         """Ignora módulo sem código e aceita ausência de concessões."""

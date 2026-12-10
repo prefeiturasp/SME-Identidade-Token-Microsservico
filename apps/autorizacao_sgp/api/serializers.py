@@ -1,5 +1,6 @@
 """Contratos de grupos e permissões SGP."""
 
+from datetime import UTC
 from typing import Any, cast
 
 from drf_spectacular.utils import (
@@ -98,6 +99,24 @@ class TraduzirPermissoesSerializer(serializers.Serializer):
     """Recebe concessões com contrato independente do provedor."""
 
     acessos = serializers.ListField(child=AcessoPermissaoField())
+
+
+class TokenSondagemRequestSerializer(TraduzirPermissoesSerializer):
+    """Recebe a conta, o perfil e os acessos obtidos pelo gateway."""
+
+    id_conta = serializers.CharField()
+    login = serializers.CharField(trim_whitespace=False)
+    nome = serializers.CharField(allow_blank=True, trim_whitespace=False)
+    rf = serializers.CharField(allow_blank=True, trim_whitespace=False)
+    perfil = serializers.UUIDField()
+
+
+class TokenSondagemResponseSerializer(serializers.Serializer):
+    """Pacote de dados de acesso consumido pela Sondagem."""
+
+    token = serializers.CharField()
+    dataExpiracaoToken = serializers.DateTimeField(default_timezone=UTC)
+    permissoes = serializers.ListField(child=serializers.IntegerField())
 
 
 class ListaCodigosPermissaoSerializer(serializers.ListSerializer):

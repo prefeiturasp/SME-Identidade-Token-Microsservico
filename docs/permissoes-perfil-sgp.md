@@ -74,17 +74,28 @@ Exemplo de resposta:
 
 ## Permissões do Sondagem
 
-O serviço `traduzir_permissoes_sondagem(acessos)`, em
-`apps.autorizacao_sgp.services.grupos_e_permissoes`, traduz somente as ações
-concedidas nos módulos **16** (telas) e **17** (relatórios), no sistema **1000**.
+Durante a emissão do JWT, o MS-Token traduz as concessões do perfil ativo
+para os códigos dos módulos **16** (telas) e **17** (relatórios) do sistema
+**1000**. No formato por recurso, a tradução considera apenas módulos raiz.
 
-Os acessos recebidos representam as concessões do perfil ativo no provedor
-de autorização. O serviço aplica as equivalências de recursos e ações,
-seleciona os módulos raiz e restringe a tradução aos módulos do Sondagem.
+### Emissão do JWT da Sondagem
 
-O retorno é uma lista de inteiros únicos e ordenados, vazia quando não há
-correspondências. A tradução geral do SGP mantém seu comportamento.
-Esta entrega disponibiliza somente o serviço interno, sem nova rota HTTP.
+`POST /identidade-token/api/v1/token/sondagem/` exige a API key padrão do
+ms-token e recebe `id_conta`, `login`, `nome`, `rf`, `perfil` (UUID) e
+`acessos` nos mesmos formatos da tradução geral. A cada emissão, o serviço
+confirma o ID e o login no gateway e retorna `token`, `dataExpiracaoToken`
+(UTC) e `permissoes`. Essa lista contém códigos inteiros únicos e ordenados
+e fica vazia quando o catálogo não contém correspondências.
+Uma conta inválida retorna HTTP 422 com `{"codigo":"conta_invalida"}`.
+Falhas de comunicação ou uma resposta inválida do gateway retornam HTTP 503.
+
+Configure `GATEWAY_MS_URL` com a origem do gateway, opcionalmente com o
+prefixo `/identidade-gateway`. A credencial `API_KEY_GATEWAY_MS` referencia
+a API key padrão do gateway. `API_KEY_GATEWAY_MS_HEADER` usa `X-API-Key`
+por padrão e `GATEWAY_MS_TIMEOUT` é expresso em segundos.
+Forneça ao ms-token os valores legados de `EOL_JWT_ISSUER`,
+`EOL_JWT_AUDIENCE` e `EOL_JWT_SIGNING_KEY` para preservar a validação
+dos tokens HS256 pela Sondagem.
 
 ## Consulta dos códigos cadastrados
 
