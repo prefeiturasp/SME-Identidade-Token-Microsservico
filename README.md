@@ -12,6 +12,8 @@ Atuando como camada complementar ao Keycloak, o serviço desacopla regras de aut
 │   ├── core/           # cliente HTTP
 │   └── autenticacao/   # domínio autenticação: views, services, serializers
 │   └── perfil/         # domínio perfil: views, services, serializers, models
+│   └── autorizacao_sgp/ # catálogos de grupos, relações e códigos SGP
+│   └── parametros_sgp/  # parâmetros de cálculo importados de APOIO
 │   └── tokens/         # Emissão, validação e publicação dos Tokens JWT
 │   └── cache/          # camada de cache utilizando KeyDB
 ├── config/             # settings, urls, wsgi

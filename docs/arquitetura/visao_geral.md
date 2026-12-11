@@ -15,6 +15,10 @@ Além disso, o serviço utiliza uma camada de cache baseada em **KeyDB** para ot
 O Keycloak permanece como a autoridade responsável pela identidade, autenticação e protocolos de segurança da plataforma.
 
 O Gateway concentra as consultas ao provedor e fornece a conta ao MS-Token.
+Na emissão do token enriquecido, o MS-Token recebe a conta normalizada pelo
+Gateway, independentemente do provedor usado para autenticar. O campo público
+`kc_user_id` mantém seu nome por compatibilidade e representa o identificador
+da conta fornecido pelo Gateway.
 O MS-Token não mantém conexão, SDK ou credenciais do Keycloak. Na recuperação
 de senha, controla os códigos e as reservas, envia o e-mail e recebe do
 Gateway o resultado da alteração da credencial.

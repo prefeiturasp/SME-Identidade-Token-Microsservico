@@ -5,23 +5,6 @@ import uuid
 from django.db import models
 
 
-class CodigoPermissaoLegado(models.Model):
-    """Relaciona um código legado ao módulo e à ação de um sistema."""
-
-    sistema_id = models.PositiveIntegerField()
-    codigo = models.IntegerField()
-    modulo_id = models.IntegerField()
-    acao = models.PositiveSmallIntegerField()
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=["sistema_id", "codigo"],
-                name="codigo_permissao_legado_unico",
-            ),
-        ]
-
-
 class ProjecaoUsuario(models.Model):
     """Registra a projeção de um usuário."""
 

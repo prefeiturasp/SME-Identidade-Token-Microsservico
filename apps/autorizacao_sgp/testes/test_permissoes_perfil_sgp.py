@@ -9,11 +9,13 @@ from drf_spectacular.generators import SchemaGenerator
 from rest_framework.test import APIClient
 
 from apps.atributos_complementares.models import AtributoComplementarUsuario
-from apps.perfil.models import CodigoPermissaoLegado
-from apps.perfil.services import sincronizar_codigos_permissoes_sgp
+from apps.autorizacao_sgp.models import CodigoPermissaoSGP
+from apps.autorizacao_sgp.services.sincronizacao import (
+    sincronizar_codigos_permissoes_sgp,
+)
 
 BATCH = "/identidade-token/api/v1/etl/push-batch"
-URL = "/identidade-token/api/v1/perfis/sgp/permissoes/traduzir/"
+URL = "/identidade-token/api/v1/autorizacao-sgp/permissoes/traduzir/"
 CODIGOS = [
     {"codigo": 10, "modulo_id": 1, "acao": 1},
     {"codigo": 11, "modulo_id": 1, "acao": 4},
@@ -31,7 +33,14 @@ class TestCatalogoPermissoesSgp(TestCase):
         self.cliente.credentials(HTTP_X_API_KEY="teste")
 
     def publicar(self, codigos: list[dict[str, int]]) -> Any:
-        """Publica o snapshot pela secao opcional do lote existente."""
+        """Publica o catálogo pela seção opcional do lote existente.
+
+        Args:
+            codigos: Códigos de permissão que compõem o catálogo de teste.
+
+        Returns:
+            Resposta HTTP da publicação do lote.
+        """
         return self.cliente.post(
             BATCH,
             {"usuarios": [], "codigos_permissoes_sgp": codigos},
@@ -72,7 +81,7 @@ class TestCatalogoPermissoesSgp(TestCase):
 
     def test_codigos_multiplos_e_isolamento_de_sistemas(self) -> None:
         """Retorna todos os codigos do par apenas no sistema SGP."""
-        CodigoPermissaoLegado.objects.create(
+        CodigoPermissaoSGP.objects.create(
             sistema_id=176, codigo=99, modulo_id=1, acao=1
         )
         self.publicar(CODIGOS + [{"codigo": 13, "modulo_id": 1, "acao": 1}])
@@ -83,7 +92,7 @@ class TestCatalogoPermissoesSgp(TestCase):
             self.publicar([]).json()["codigos_permissoes_sgp"]["removidos"]
             == 4
         )
-        assert CodigoPermissaoLegado.objects.get().sistema_id == 176
+        assert CodigoPermissaoSGP.objects.get().sistema_id == 176
 
     def test_atualiza_mapeamento_e_remove_codigos_omitidos(self) -> None:
         """Reconcilia o catalogo sem preservar entradas excluidas na origem."""
@@ -93,7 +102,7 @@ class TestCatalogoPermissoesSgp(TestCase):
             self.publicar(dados).json()["codigos_permissoes_sgp"]["removidos"]
             == 2
         )
-        registro = CodigoPermissaoLegado.objects.get()
+        registro = CodigoPermissaoSGP.objects.get()
         assert registro.modulo_id == 9 and registro.acao == 2
 
     def test_omissao_preserva_catalogo_e_resposta_antiga(self) -> None:
@@ -105,7 +114,7 @@ class TestCatalogoPermissoesSgp(TestCase):
             "criados": 0,
             "atualizados": 0,
         }
-        assert CodigoPermissaoLegado.objects.count() == 3
+        assert CodigoPermissaoSGP.objects.count() == 3
 
     def test_cargas_invalidas_nao_gravam_usuarios(self) -> None:
         """Valida codigos e duplicatas antes de gravar o lote."""
@@ -127,7 +136,7 @@ class TestCatalogoPermissoesSgp(TestCase):
                 )
                 assert resposta.status_code == 400
                 assert not AtributoComplementarUsuario.objects.exists()
-                assert not CodigoPermissaoLegado.objects.exists()
+                assert not CodigoPermissaoSGP.objects.exists()
 
     def test_falha_reverte_lote_misto(self) -> None:
         """Falha no catalogo desfaz tambem os atributos do mesmo lote."""
@@ -153,8 +162,8 @@ class TestCatalogoPermissoesSgp(TestCase):
         self.publicar(CODIGOS)
         with (
             patch.object(
-                CodigoPermissaoLegado.objects,
-                "update_or_create",
+                CodigoPermissaoSGP.objects,
+                "bulk_create",
                 side_effect=DatabaseError("simulado"),
             ),
             self.assertRaises(DatabaseError),
@@ -162,7 +171,7 @@ class TestCatalogoPermissoesSgp(TestCase):
             sincronizar_codigos_permissoes_sgp(
                 [{"codigo": 99, "modulo_id": 9, "acao": 1}]
             )
-        assert CodigoPermissaoLegado.objects.count() == 3
+        assert CodigoPermissaoSGP.objects.count() == 3
 
     def test_autenticacao_e_validacao_da_traducao(self) -> None:
         """Exige chave e rejeita acoes invalidas sem retornar codigos."""

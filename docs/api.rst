@@ -29,9 +29,6 @@ Perfil
 .. automodule:: apps.perfil.models
    :members:
 
-.. automodule:: apps.perfil.services
-   :members:
-
 .. automodule:: apps.perfil.api.views
    :members:
 
@@ -39,6 +36,12 @@ Perfil
    :members:
 
 .. automodule:: apps.perfil.api.urls
+   :members:
+
+Autorização SGP
+---------------
+
+.. automodule:: apps.autorizacao_sgp.services.grupos_e_permissoes
    :members:
 
 Recuperação de senha
