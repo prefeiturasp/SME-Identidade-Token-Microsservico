@@ -15,6 +15,7 @@ from rest_framework.test import APITestCase
 from apps.autorizacao_sgp.models import CodigoPermissaoSGP
 
 _CHAVE = "chave-sintetica-somente-para-os-testes"
+
 _ENTRADA = {
     "id_conta": "id-do-provedor",
     "login": "Maria.Silva",
@@ -23,8 +24,15 @@ _ENTRADA = {
     "perfil": "aaaaaaaa-0000-0000-0000-000000000001",
     "acessos": [],
 }
-_CONFIRMACAO = "https://gateway.test/identidade-gateway/api/v1/eol-autenticacao/conta/validar/"
+
+_CONFIRMACAO = (
+    "https://gateway.test/identidade-gateway/api/v1/"
+    "eol-autenticacao/conta/validar/"
+)
+
 _CLAIM_NOME = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
+
+_SERVICO = "apps.autorizacao_sgp.services.token_legado"
 
 
 @override_settings(
@@ -39,20 +47,23 @@ _CLAIM_NOME = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
     EOL_JWT_AUDIENCE="sondagem",
 )
 class TestTokenSondagem(APITestCase):
-    """Verifica o contrato da rota de emissão do JWT legado."""
+    """Verifica o contrato de emissão do JWT legado."""
 
     def setUp(self) -> None:
-        """Simula a confirmação da conta pelo gateway para cada teste."""
-        self.gateway = self.enterContext(
-            patch("apps.autorizacao_sgp.services.token_sondagem.httpx.post")
-        )
+        """Simula a confirmação da conta pelo gateway."""
+        self.gateway = self.enterContext(patch(f"{_SERVICO}.httpx.post"))
+
         self.gateway.return_value = httpx.Response(
             200,
             json={"valida": True},
             request=httpx.Request("POST", _CONFIRMACAO),
         )
 
-    def _emitir(self, chave: str = "ms-token", **campos: Any) -> Response:
+    def _emitir(
+        self,
+        chave: str = "ms-token",
+        **campos: Any,
+    ) -> Response:
         """Solicita a emissão pela rota autenticada."""
         return self.client.post(
             reverse("token-sondagem"),
@@ -61,31 +72,43 @@ class TestTokenSondagem(APITestCase):
             HTTP_X_API_KEY=chave,
         )
 
-    def _conferir_emissao(self, modulos: list[int]) -> None:
-        """Confere claims, expiração e permissões usando o tradutor real."""
+    def _conferir_emissao(
+        self,
+        modulos: list[int],
+    ) -> None:
+        """Confere claims, expiração e permissões reais."""
         for modulo in modulos:
             CodigoPermissaoSGP.objects.create(
-                sistema_id=1000, modulo_id=modulo, acao=1, codigo=modulo
+                sistema_id=1000,
+                modulo_id=modulo,
+                acao=1,
+                codigo=modulo,
             )
+
         acessos = [
             {
                 "recurso": {
-                    "id": str(m),
+                    "id": str(modulo),
                     "atributos": {
                         "coresso_sis_id": ["1000"],
-                        "coresso_mod_id": [str(m)],
+                        "coresso_mod_id": [str(modulo)],
                         "modulo_raiz": ["true"],
                     },
                 },
                 "acoes": ["consultar"],
             }
-            for m in modulos
+            for modulo in modulos
         ]
+
         inicio = int(datetime.now(UTC).timestamp())
+
         resposta = self._emitir(acessos=acessos)
+
         assert resposta.status_code == 200
         assert resposta["Content-Type"].split(";")[0] == "application/json"
+
         dados = json.loads(resposta.content)
+
         claims = jwt.decode(
             dados["token"],
             _CHAVE,
@@ -93,29 +116,45 @@ class TestTokenSondagem(APITestCase):
             audience="sondagem",
             issuer="emissor",
         )
-        assert inicio <= claims["nbf"] <= int(datetime.now(UTC).timestamp())
+
+        assert inicio <= claims["nbf"]
+        assert claims["nbf"] <= int(datetime.now(UTC).timestamp())
+
+        permissoes = [modulo for modulo in modulos if modulo in (16, 17)]
+
         esperadas = {
             _CLAIM_NOME: _ENTRADA["login"],
             **{
                 campo: _ENTRADA[campo]
-                for campo in ("login", "nome", "rf", "perfil")
+                for campo in (
+                    "login",
+                    "nome",
+                    "rf",
+                    "perfil",
+                )
             },
             "iss": "emissor",
             "aud": "sondagem",
             "nbf": claims["nbf"],
             "exp": claims["nbf"] + 3 * 60 * 60,
         }
-        roles = [str(m) for m in modulos]
+
+        roles = [str(modulo) for modulo in permissoes]
+
         if roles:
             esperadas["roles"] = roles[0] if len(roles) == 1 else roles
+
         assert claims == esperadas
+
         assert dados == {
             "token": dados["token"],
             "dataExpiracaoToken": datetime.fromtimestamp(
-                claims["exp"], UTC
+                claims["exp"],
+                UTC,
             ).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "permissoes": modulos,
+            "permissoes": permissoes,
         }
+
         self.gateway.assert_called_once_with(
             _CONFIRMACAO,
             json={
@@ -127,23 +166,27 @@ class TestTokenSondagem(APITestCase):
         )
 
     def test_emite_sem_permissoes(self) -> None:
-        """Omite a claim roles quando não há concessões."""
+        """Omite roles quando não há concessões."""
         self._conferir_emissao([])
 
     def test_emite_com_uma_permissao(self) -> None:
-        """Representa uma única permissão como texto na claim roles."""
+        """Representa uma única permissão como texto."""
         self._conferir_emissao([16])
 
     @override_settings(
-        GATEWAY_MS_URL="https://gateway.test/identidade-gateway/"
+        GATEWAY_MS_URL=("https://gateway.test/identidade-gateway/")
     )
     def test_emite_com_varias_permissoes(self) -> None:
-        """Emite roles como lista e preserva o prefixo do gateway."""
+        """Emite roles como lista e preserva o prefixo."""
         self._conferir_emissao([16, 17])
 
+    def test_ignora_modulos_externos_a_sondagem(self) -> None:
+        """Preserva o filtro dos módulos 16 e 17."""
+        self._conferir_emissao([16, 17, 30])
+
     def test_exige_confirmacao_positiva(self) -> None:
-        """Rejeita a emissão antes de traduzir os acessos ou assinar."""
-        for status_gateway, corpo, esperado in [
+        """Rejeita a emissão antes de traduzir ou assinar."""
+        cenarios = [
             (200, {"valida": False}, 422),
             (200, {}, 503),
             (200, {"valida": "true"}, 503),
@@ -152,25 +195,39 @@ class TestTokenSondagem(APITestCase):
             (201, {"valida": True}, 503),
             (401, {"valida": True}, 503),
             (503, {}, 503),
-        ]:
-            with self.subTest(status_gateway=status_gateway, corpo=corpo):
+        ]
+
+        for status_gateway, corpo, esperado in cenarios:
+            with self.subTest(
+                status_gateway=status_gateway,
+                corpo=corpo,
+            ):
                 self.gateway.return_value = httpx.Response(
                     status_gateway,
                     json=corpo,
-                    request=httpx.Request("POST", _CONFIRMACAO),
+                    request=httpx.Request(
+                        "POST",
+                        _CONFIRMACAO,
+                    ),
                 )
+
                 with patch(
-                    "apps.autorizacao_sgp.services.token_sondagem."
+                    "apps.autorizacao_sgp.services."
+                    "token_sondagem."
                     "traduzir_permissoes_sondagem"
                 ) as traduzir:
                     resposta = self._emitir()
+
                 traduzir.assert_not_called()
+
                 assert resposta.status_code == esperado
+
                 if esperado == 422:
                     assert (
                         resposta["Content-Type"].split(";")[0]
                         == "application/json"
                     )
+
                     assert json.loads(resposta.content) == {
                         "codigo": "conta_invalida"
                     }
@@ -178,66 +235,99 @@ class TestTokenSondagem(APITestCase):
     def test_timeout_no_gateway(self) -> None:
         """Impede a emissão quando a consulta expira."""
         self.gateway.side_effect = httpx.ReadTimeout("timeout")
+
         assert self._emitir().status_code == 503
 
     def test_json_invalido_no_gateway(self) -> None:
-        """Impede a emissão quando a confirmação não contém JSON."""
+        """Impede a emissão sem confirmação em JSON."""
         self.gateway.return_value = httpx.Response(
-            200, text="invalido", request=httpx.Request("POST", _CONFIRMACAO)
+            200,
+            text="invalido",
+            request=httpx.Request(
+                "POST",
+                _CONFIRMACAO,
+            ),
         )
+
         assert self._emitir().status_code == 503
 
     def test_exige_api_key(self) -> None:
-        """Recusa o pedido antes de chamar o gateway."""
+        """Recusa pedidos não autenticados."""
         for chave in ("", "incorreta"):
             with self.subTest(chave=chave):
                 assert self._emitir(chave=chave).status_code == 401
+
                 self.gateway.assert_not_called()
 
     def test_rejeita_pacote_invalido(self) -> None:
-        """Valida o contrato do pacote antes da confirmação da conta."""
-        assert self._emitir(acessos=[{"acoes": []}]).status_code == 400
+        """Valida o pacote antes de confirmar a conta."""
+        resposta = self._emitir(acessos=[{"acoes": []}])
+
+        assert resposta.status_code == 400
         self.gateway.assert_not_called()
 
     def test_rejeita_recurso_sem_origem(self) -> None:
-        """Confirma a conta e devolve o erro de tradução no campo acessos."""
+        """Retorna erro de tradução para recurso sem origem."""
         acesso = {
-            "recurso": {"id": "16", "atributos": {}},
+            "recurso": {
+                "id": "16",
+                "atributos": {},
+            },
             "acoes": ["consultar"],
         }
+
         resposta = self._emitir(acessos=[acesso])
+
         self.gateway.assert_called_once()
+
         assert resposta.status_code == 400
+
         assert json.loads(resposta.content) == {
             "acessos": "Recurso sem atributo de origem único."
         }
 
     def test_configuracao_gateway_ausente(self) -> None:
-        """Retorna 503 antes da consulta se faltar a URL ou a credencial."""
-        for campo in ("GATEWAY_MS_URL", "API_KEY_GATEWAY_MS"):
-            with self.subTest(campo=campo), self.settings(**{campo: ""}):
+        """Exige URL e credencial de confirmação."""
+        campos = (
+            "GATEWAY_MS_URL",
+            "API_KEY_GATEWAY_MS",
+        )
+
+        for campo in campos:
+            with (
+                self.subTest(campo=campo),
+                self.settings(**{campo: ""}),
+            ):
                 assert self._emitir().status_code == 503
                 self.gateway.assert_not_called()
 
     def test_configuracao_jwt_ausente(self) -> None:
-        """Exige emissor, audiência e chave para assinar o JWT legado."""
-        for campo in (
+        """Exige emissor, audiência e chave de assinatura."""
+        campos = (
             "EOL_JWT_ISSUER",
             "EOL_JWT_AUDIENCE",
             "EOL_JWT_SIGNING_KEY",
-        ):
-            with self.subTest(campo=campo), self.settings(**{campo: ""}):
+        )
+
+        for campo in campos:
+            with (
+                self.subTest(campo=campo),
+                self.settings(**{campo: ""}),
+            ):
                 self.gateway.reset_mock()
+
                 assert self._emitir().status_code == 503
                 self.gateway.assert_called_once()
 
     def test_falha_na_assinatura(self) -> None:
-        """Retorna 503 sem entregar um token quando a assinatura falha."""
+        """Não retorna token quando a assinatura falha."""
         with patch(
-            "apps.autorizacao_sgp.services.token_sondagem.jwt.encode",
+            f"{_SERVICO}.jwt.encode",
             side_effect=jwt.InvalidKeyError,
         ):
             resposta = self._emitir()
+
         self.gateway.assert_called_once()
+
         assert resposta.status_code == 503
         assert resposta.content == b""
