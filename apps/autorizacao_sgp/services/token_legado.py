@@ -15,8 +15,6 @@ _CLAIM_NOME_IDENTIDADE = (
 )
 
 _VALIDADE_TOKEN_MINUTOS = 180
-_HEADERS_API_KEY = settings.API_KEY_GATEWAY_MS_HEADER
-_API_KEY_GATEWAY_MS = settings.API_KEY_GATEWAY_MS
 
 
 class ContaInvalidaError(Exception):
@@ -41,8 +39,10 @@ def confirmar_conta(id_conta: str, login: str) -> None:
         ImproperlyConfigured: Se faltar configuração do gateway.
     """
     base = settings.GATEWAY_MS_URL.rstrip("/")
+    api_key = settings.API_KEY_GATEWAY_MS
+    header_api_key = settings.API_KEY_GATEWAY_MS_HEADER
 
-    if not base or not settings.API_KEY_GATEWAY_MS:
+    if not base or not api_key:
         raise ImproperlyConfigured("Configure a integração com o gateway.")
 
     try:
@@ -56,7 +56,7 @@ def confirmar_conta(id_conta: str, login: str) -> None:
                 "login": login,
             },
             headers={
-                _HEADERS_API_KEY: _API_KEY_GATEWAY_MS,
+                header_api_key: api_key,
             },
             timeout=settings.GATEWAY_MS_TIMEOUT,
         )
