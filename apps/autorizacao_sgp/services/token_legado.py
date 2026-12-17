@@ -11,7 +11,7 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
 _CLAIM_NOME_IDENTIDADE = (
-    "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
+    "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"  # NOSONAR
 )
 
 _VALIDADE_TOKEN_MINUTOS = 180
