@@ -44,6 +44,24 @@ Autorização SGP
 .. automodule:: apps.autorizacao_sgp.services.grupos_e_permissoes
    :members:
 
+.. automodule:: apps.autorizacao_sgp.services.token_legado
+   :members:
+
+.. automodule:: apps.autorizacao_sgp.services.token_sondagem
+   :members:
+
+.. automodule:: apps.autorizacao_sgp.services.token_sgp
+   :members:
+
+.. automodule:: apps.autorizacao_sgp.api.views
+   :members:
+
+.. automodule:: apps.autorizacao_sgp.api.serializers
+   :members:
+
+.. automodule:: apps.autorizacao_sgp.api.urls
+   :members:
+
 Recuperação de senha
 --------------------
 
