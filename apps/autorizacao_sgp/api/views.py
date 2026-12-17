@@ -5,6 +5,7 @@ from typing import Any
 
 import jwt
 from django.core.exceptions import ImproperlyConfigured
+from django.db import DatabaseError
 from django.db.models import QuerySet
 from drf_spectacular.utils import (
     OpenApiResponse,
@@ -32,6 +33,8 @@ from apps.autorizacao_sgp.api.serializers import (
     GrupoSGPSerializer,
     PermissaoGrupoSGPSerializer,
     PushBatchAutorizacaoSGPSerializer,
+    TokenSGPRequestSerializer,
+    TokenSGPResponseSerializer,
     TokenSondagemRequestSerializer,
     TokenSondagemResponseSerializer,
     TraduzirPermissoesSerializer,
@@ -50,9 +53,12 @@ from apps.autorizacao_sgp.services.grupos_e_permissoes import (
 from apps.autorizacao_sgp.services.sincronizacao import (
     sincronizar_lote_autorizacao_sgp,
 )
-from apps.autorizacao_sgp.services.token_sondagem import (
+from apps.autorizacao_sgp.services.token_legado import (
     ConfirmacaoContaIndisponivelError,
     ContaInvalidaError,
+)
+from apps.autorizacao_sgp.services.token_sgp import emitir_token_sgp
+from apps.autorizacao_sgp.services.token_sondagem import (
     emitir_token_sondagem,
 )
 
@@ -147,6 +153,67 @@ class TokenSondagemView(APIView):
         except ValueError as erro:
             raise ValidationError({"acessos": str(erro)}) from erro
         return Response(TokenSondagemResponseSerializer(dados).data)
+
+
+class TokenSGPView(APIView):
+    """Emite o pacote legado do SGP com a conta confirmada."""
+
+    @extend_schema(
+        tags=_TAG,
+        summary="Emitir dados de acesso do SGP",
+        request=TokenSGPRequestSerializer,
+        responses={
+            200: TokenSGPResponseSerializer,
+            400: OpenApiResponse(description="Pacote ou acessos inválidos."),
+            401: OpenApiResponse(description="API key ausente ou inválida."),
+            422: OpenApiResponse(description="Conta inválida."),
+            503: OpenApiResponse(description="Emissão indisponível."),
+        },
+    )
+    def post(self, request: Request) -> Response:
+        """Gera o JWT legado do SGP após confirmar a conta no gateway.
+
+        Args:
+            request: Requisição autenticada com os dados da conta, o UUID
+                do perfil, os acessos concedidos e os dados opcionais
+                do administrador de suporte.
+
+        Returns:
+            Resposta HTTP 200 com o token, a expiração em UTC e as
+            permissões do SGP. Retorna HTTP 422 quando a conta não
+            for confirmada ou HTTP 503 quando ocorrer uma falha
+            de integração, configuração, consulta ou assinatura.
+
+        Raises:
+            ValidationError: Se o corpo da requisição for inválido,
+                não houver acessos elegíveis ou ocorrer erro na
+                tradução das permissões.
+        """
+        entrada = TokenSGPRequestSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+
+        try:
+            dados = emitir_token_sgp(**entrada.validated_data)
+
+        except ContaInvalidaError:
+            return Response(
+                {"codigo": "conta_invalida"},
+                status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            )
+
+        except (
+            ConfirmacaoContaIndisponivelError,
+            ImproperlyConfigured,
+            DatabaseError,
+            jwt.PyJWTError,
+        ) as erro:
+            logger.error("Falha na emissão do SGP (%s).", type(erro).__name__)
+            return Response(status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+        except ValueError as erro:
+            raise ValidationError({"acessos": str(erro)}) from erro
+
+        return Response(TokenSGPResponseSerializer(dados).data)
 
 
 class ConsultaCatalogoSGPView(ListAPIView):

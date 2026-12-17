@@ -54,31 +54,46 @@ def _pares_recurso(acesso: dict[str, Any]) -> set[tuple[int, int]]:
 
 
 def _traduzir_acessos(
-    acessos: list[dict[str, Any]], modulos: frozenset[int] | None = None
+    acessos: list[dict[str, Any]],
+    modulos: frozenset[int] | None = None,
+    *,
+    exigir_acessos: bool = False,
 ) -> list[int]:
-    """Aplica as equivalências e consulta os códigos do catálogo local.
+    """Aplica as equivalências e consulta os códigos do catálogo.
 
     Args:
-        acessos: Concessões por recurso ou acessos no formato numérico.
-        modulos: Módulos elegíveis; None permite todos os módulos raiz.
+        acessos: Concessões por recurso ou acessos numéricos.
+        modulos: Módulos elegíveis. None permite todos os
+            módulos raiz.
+        exigir_acessos: Indica se deve existir pelo menos
+            um par de módulo e ação elegível.
 
     Returns:
         Códigos legados únicos e ordenados.
 
     Raises:
-        ValueError: Se não for possível aplicar as equivalências.
+        ValueError: Se não for possível aplicar as equivalências
+            ou se não houver acessos elegíveis quando exigidos.
     """
     pares: set[tuple[int, int]] = set()
+
     for acesso in acessos:
         if "recurso" in acesso:
             pares.update(_pares_recurso(acesso))
         else:
             pares.add((acesso["modulo_id"], acesso["acao"]))
+
     if modulos is not None:
         pares = {par for par in pares if par[0] in modulos}
+
+    if exigir_acessos and not pares:
+        raise ValueError("Perfil sem acessos elegíveis.")
+
     registros = CodigoPermissaoSGP.objects.filter(
-        sistema_id=1000, modulo_id__in={modulo for modulo, _ in pares}
+        sistema_id=1000,
+        modulo_id__in={modulo for modulo, _ in pares},
     )
+
     return sorted(
         {
             item.codigo
@@ -106,25 +121,36 @@ def traduzir_permissoes_sondagem(acessos: list[dict[str, Any]]) -> list[int]:
     return _traduzir_acessos(acessos, _MODULOS_SONDAGEM)
 
 
-def traduzir_permissoes_sgp(acessos: list[dict[str, Any]]) -> list[int]:
-    """Traduz as permissões do SGP para os códigos usados pelo legado.
+def traduzir_permissoes_sgp(
+    acessos: list[dict[str, Any]],
+    *,
+    exigir_acessos: bool = False,
+) -> list[int]:
+    """Traduz os acessos para os códigos legados do SGP.
 
-    Relaciona os atributos de origem dos recursos aos módulos do sistema
-    1000 e converte as ações consultar, inserir, excluir e alterar para
-    os valores legados 1, 2, 3 e 4. Considera somente módulos raiz.
+    Relaciona os recursos aos módulos do sistema 1000 e
+    converte as ações consultar, inserir, excluir e alterar
+    para os valores legados 1, 2, 3 e 4.
+
+    Considera somente módulos raiz no formato de recursos.
 
     Args:
-        acessos: Recursos, atributos de origem e nomes das ações concedidas
-            pelo provedor de autorização. Também aceita módulo e ação
-            numéricos para compatibilidade com consumidores existentes.
+        acessos: Recursos, atributos de origem e nomes das
+            ações concedidas pelo provedor de autorização.
+            Também aceita módulo e ação numéricos.
+        exigir_acessos: Indica se deve existir pelo menos
+            um acesso elegível antes da consulta ao catálogo.
 
     Returns:
-        Códigos legados de permissão, únicos e em ordem crescente.
-        Permissões sem código correspondente são ignoradas.
-        Retorna lista vazia quando não há acessos ou correspondências
-        no catálogo.
+        Códigos legados únicos e ordenados. Permissões
+        sem correspondência no catálogo são ignoradas.
 
     Raises:
-        ValueError: Se um recurso ou ação não permitir equivalência válida.
+        ValueError: Se um recurso ou ação não permitir
+            equivalência válida ou se não houver acessos
+            elegíveis quando exigidos.
     """
-    return _traduzir_acessos(acessos)
+    return _traduzir_acessos(
+        acessos,
+        exigir_acessos=exigir_acessos,
+    )
