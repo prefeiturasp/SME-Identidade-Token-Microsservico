@@ -1,0 +1,1 @@
+"""Parâmetros utilizados pelo SGP."""
