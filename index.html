@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=2346ddef"></script>
+      <script src="_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/translations.js?v=71a39b36"></script>
@@ -48,6 +48,8 @@
 <li class="toctree-l1"><a class="reference internal" href="arquitetura/visao_geral.html">Visão Geral</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arquitetura/fluxo_token_enriquecido.html">Fluxo do Token JWT Enriquecido</a></li>
 <li class="toctree-l1"><a class="reference internal" href="controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">Referência de código</a></li>
 </ul>
 
@@ -115,10 +117,31 @@
 <li class="toctree-l2"><a class="reference internal" href="controle/api.html#openapi">OpenAPI</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="recuperacao-senha.html">Recuperação de senha</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="recuperacao-senha.html#objetivo">Objetivo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="recuperacao-senha.html#integracao-com-o-gateway">Integração com o Gateway</a></li>
+<li class="toctree-l2"><a class="reference internal" href="recuperacao-senha.html#operacoes-de-recuperacao">Operações de recuperação</a></li>
+<li class="toctree-l2"><a class="reference internal" href="recuperacao-senha.html#fluxo">Fluxo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="recuperacao-senha.html#cadastro-de-sistemas-pelo-etl">Cadastro de sistemas pelo ETL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="recuperacao-senha.html#persistencia">Persistência</a></li>
+<li class="toctree-l2"><a class="reference internal" href="recuperacao-senha.html#configuracao">Configuração</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="permissoes-perfil-sgp.html">Permissões por perfil SGP</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="permissoes-perfil-sgp.html#objetivo">Objetivo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="permissoes-perfil-sgp.html#endpoint-post-identidade-token-api-v1-autorizacao-sgp-permissoes-traduzir">Endpoint <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/identidade-token/api/v1/autorizacao-sgp/permissoes/traduzir/</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="permissoes-perfil-sgp.html#permissoes-do-sondagem">Permissões do Sondagem</a></li>
+<li class="toctree-l2"><a class="reference internal" href="permissoes-perfil-sgp.html#consulta-dos-codigos-cadastrados">Consulta dos códigos cadastrados</a></li>
+<li class="toctree-l2"><a class="reference internal" href="permissoes-perfil-sgp.html#carga-pelo-etl">Carga pelo ETL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="permissoes-perfil-sgp.html#emissao-do-jwt-do-sgp">Emissão do JWT do SGP</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">Referência de código</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api.html#module-apps.core.api.views">Core</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#module-apps.autenticacao.api.autenticacao">Autenticação</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#module-apps.perfil.models">Perfil</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#module-apps.autorizacao_sgp.services.grupos_e_permissoes">Autorização SGP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#recuperacao-de-senha">Recuperação de senha</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#module-apps.cache.chaves">Cache</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#module-apps.tokens.services">Tokens</a></li>
 </ul>

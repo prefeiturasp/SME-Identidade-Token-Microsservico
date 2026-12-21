@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../_static/translations.js?v=71a39b36"></script>
@@ -46,6 +46,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../arquitetura/visao_geral.html">Visão Geral</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../arquitetura/fluxo_token_enriquecido.html">Fluxo do Token JWT Enriquecido</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api.html">Referência de código</a></li>
 </ul>
 
@@ -79,18 +81,62 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">UUID</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_valor_cache</span><span class="p">(</span><span class="n">valor</span><span class="p">:</span> <span class="nb">object</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Normaliza um valor utilizado na composição de uma chave de cache.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        valor: Valor que fará parte da chave.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Representação textual do valor ou ``none`` quando não informado.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="s2">"none"</span> <span class="k">if</span> <span class="n">valor</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">valor</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="token_enriquecido">
 <a class="viewcode-back" href="../../../api.html#apps.cache.chaves.token_enriquecido">[documentos]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">token_enriquecido</span><span class="p">(</span><span class="n">usuario_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Retorna a chave de cache do token enriquecido.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">token_enriquecido</span><span class="p">(</span>
+    <span class="n">usuario_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">,</span>
+    <span class="n">perfil</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">sistema_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Retorna a chave de cache do Token Enriquecido.</span>
+
+<span class="sd">    Cada combinação de usuário, perfil e sistema representa um contexto</span>
+<span class="sd">    independente de cache.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        usuario_id: Identificador único do usuário.</span>
+<span class="sd">        perfil: Identificador do perfil selecionado.</span>
+<span class="sd">        sistema_id: Identificador do sistema selecionado.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Chave utilizada para armazenar o Token Enriquecido em cache.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"token-enriquecido:"</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">usuario_id</span><span class="si">}</span><span class="s2">:"</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_valor_cache</span><span class="p">(</span><span class="n">perfil</span><span class="p">)</span><span class="si">}</span><span class="s2">:"</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_valor_cache</span><span class="p">(</span><span class="n">sistema_id</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="tokens_enriquecidos_usuario">
+<a class="viewcode-back" href="../../../api.html#apps.cache.chaves.tokens_enriquecidos_usuario">[documentos]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">tokens_enriquecidos_usuario</span><span class="p">(</span><span class="n">usuario_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Retorna o padrão das chaves de Token Enriquecido de um usuário.</span>
+
+<span class="sd">    O padrão permite localizar todas as variações de Token Enriquecido</span>
+<span class="sd">    pertencentes ao mesmo usuário, independentemente de perfil ou sistema.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        usuario_id: Identificador único do usuário.</span>
 
 <span class="sd">    Returns:</span>
-<span class="sd">        Chave utilizada para armazenar o token enriquecido em cache.</span>
+<span class="sd">        Padrão utilizado para localizar os Tokens Enriquecidos do usuário.</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"token-enriquecido:</span><span class="si">{</span><span class="n">usuario_id</span><span class="si">}</span><span class="s2">"</span></div>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"token-enriquecido:</span><span class="si">{</span><span class="n">usuario_id</span><span class="si">}</span><span class="s2">:*"</span></div>
 
 </pre></div>
 

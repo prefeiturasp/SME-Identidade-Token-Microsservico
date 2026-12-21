@@ -13,7 +13,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../../_static/translations.js?v=71a39b36"></script>
@@ -46,6 +46,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/visao_geral.html">Visão Geral</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/fluxo_token_enriquecido.html">Fluxo do Token JWT Enriquecido</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Referência de código</a></li>
 </ul>
 
@@ -115,13 +117,14 @@
 <span class="w">    </span><span class="sd">"""Representa os dados utilizados para geração do JWT enriquecido.</span>
 
 <span class="sd">    Attributes:</span>
-<span class="sd">        kc_user_id: Identificador do usuário no Keycloak.</span>
+<span class="sd">        kc_user_id: ID da conta fornecido pelo Gateway; nome mantido</span>
+<span class="sd">            por compatibilidade com o contrato existente.</span>
 <span class="sd">        username: Usuário/login da conta.</span>
 <span class="sd">        nome: Nome completo do usuário.</span>
 <span class="sd">        email: E-mail do usuário.</span>
 <span class="sd">        ativo: Indica se a conta está ativa.</span>
-<span class="sd">        cpf: CPF do usuário, quando cadastrado no Keycloak.</span>
-<span class="sd">        rf: Registro funcional do usuário, quando cadastrado no Keycloak.</span>
+<span class="sd">        cpf: CPF do usuário, quando informado pelo Gateway.</span>
+<span class="sd">        rf: Registro funcional do usuário, quando informado pelo Gateway.</span>
 <span class="sd">        perfil: Identificador do perfil selecionado, quando já houver</span>
 <span class="sd">            um perfil escolhido (ausente no momento do login).</span>
 <span class="sd">        sistema_id: Identificador do sistema, quando informado.</span>

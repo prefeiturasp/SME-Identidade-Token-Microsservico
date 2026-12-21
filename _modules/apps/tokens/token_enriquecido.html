@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../_static/translations.js?v=71a39b36"></script>
@@ -46,6 +46,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../arquitetura/visao_geral.html">Visão Geral</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../arquitetura/fluxo_token_enriquecido.html">Fluxo do Token JWT Enriquecido</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api.html">Referência de código</a></li>
 </ul>
 
@@ -123,14 +125,14 @@
 <div class="viewcode-block" id="compor_token_enriquecido">
 <a class="viewcode-back" href="../../../api.html#apps.tokens.token_enriquecido.compor_token_enriquecido">[documentos]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">compor_token_enriquecido</span><span class="p">(</span>
-    <span class="n">conta_keycloak</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">conta_identidade</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="n">projecao_usuario</span><span class="p">:</span> <span class="n">ProjecaoUsuario</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">perfil</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">datetime</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]]:</span>
 <span class="w">    </span><span class="sd">"""Compõe e assina um JWT enriquecido.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        conta_keycloak: Dados da conta retornados pelo Keycloak.</span>
+<span class="sd">        conta_identidade: Dados normalizados da conta fornecidos pelo Gateway.</span>
 <span class="sd">        projecao_usuario: Projeção do usuário utilizada para enriquecer token.</span>
 <span class="sd">        perfil: Identificador do perfil selecionado.</span>
 
@@ -146,11 +148,11 @@
         <span class="s2">"iss"</span><span class="p">:</span> <span class="n">_ISSUER</span><span class="p">,</span>
         <span class="s2">"iat"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">agora</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()),</span>
         <span class="s2">"exp"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">expiracao</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()),</span>
-        <span class="s2">"sub"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">conta_keycloak</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kc_user_id"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)),</span>
-        <span class="s2">"preferred_username"</span><span class="p">:</span> <span class="n">conta_keycloak</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"username"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-        <span class="s2">"email"</span><span class="p">:</span> <span class="n">conta_keycloak</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"email"</span><span class="p">),</span>
-        <span class="s2">"rf"</span><span class="p">:</span> <span class="n">conta_keycloak</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rf"</span><span class="p">),</span>
-        <span class="s2">"cpf"</span><span class="p">:</span> <span class="n">conta_keycloak</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cpf"</span><span class="p">),</span>
+        <span class="s2">"sub"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">conta_identidade</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kc_user_id"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)),</span>
+        <span class="s2">"preferred_username"</span><span class="p">:</span> <span class="n">conta_identidade</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"username"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+        <span class="s2">"email"</span><span class="p">:</span> <span class="n">conta_identidade</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"email"</span><span class="p">),</span>
+        <span class="s2">"rf"</span><span class="p">:</span> <span class="n">conta_identidade</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rf"</span><span class="p">),</span>
+        <span class="s2">"cpf"</span><span class="p">:</span> <span class="n">conta_identidade</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cpf"</span><span class="p">),</span>
         <span class="s2">"perfis"</span><span class="p">:</span> <span class="p">[],</span>
         <span class="s2">"permissoes"</span><span class="p">:</span> <span class="p">[],</span>
     <span class="p">}</span>

@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/translations.js?v=71a39b36"></script>
@@ -57,6 +57,8 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="fluxo_token_enriquecido.html">Fluxo do Token JWT Enriquecido</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">Referência de código</a></li>
 </ul>
 
@@ -96,6 +98,14 @@
 <section id="papel-na-arquitetura">
 <h2>Papel na arquitetura<a class="headerlink" href="#papel-na-arquitetura" title="Link para este cabeçalho"></a></h2>
 <p>O Keycloak permanece como a autoridade responsável pela identidade, autenticação e protocolos de segurança da plataforma.</p>
+<p>O Gateway concentra as consultas ao provedor e fornece a conta ao MS-Token.
+Na emissão do token enriquecido, o MS-Token recebe a conta normalizada pelo
+Gateway, independentemente do provedor usado para autenticar. O campo público
+<code class="docutils literal notranslate"><span class="pre">kc_user_id</span></code> mantém seu nome por compatibilidade e representa o identificador
+da conta fornecido pelo Gateway.
+O MS-Token não mantém conexão, SDK ou credenciais do Keycloak. Na recuperação
+de senha, controla os códigos e as reservas, envia o e-mail e recebe do
+Gateway o resultado da alteração da credencial.</p>
 <p>O SME-Identidade-Token-Microsservico complementa esse processo, sendo responsável por:</p>
 <ul class="simple">
 <li><p>manter projeções de autorização;</p></li>
@@ -118,7 +128,7 @@
                    | Identidade     |
                    +-------+--------+
                            |
-                           | Identidade base
+                           | Identidade base via Gateway
                            |
                            ▼
                  +-------------------------+

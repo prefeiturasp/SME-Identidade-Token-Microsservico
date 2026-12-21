@@ -13,7 +13,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=2346ddef"></script>
+      <script src="_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/translations.js?v=71a39b36"></script>
@@ -46,6 +46,8 @@
 <li class="toctree-l1"><a class="reference internal" href="arquitetura/visao_geral.html">Visão Geral</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arquitetura/fluxo_token_enriquecido.html">Fluxo do Token JWT Enriquecido</a></li>
 <li class="toctree-l1"><a class="reference internal" href="controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">Referência de código</a></li>
 </ul>
 
@@ -91,6 +93,7 @@
  | <a href="#N"><strong>N</strong></a>
  | <a href="#O"><strong>O</strong></a>
  | <a href="#P"><strong>P</strong></a>
+ | <a href="#Q"><strong>Q</strong></a>
  | <a href="#R"><strong>R</strong></a>
  | <a href="#S"><strong>S</strong></a>
  | <a href="#T"><strong>T</strong></a>
@@ -101,6 +104,12 @@
 <h2 id="A">A</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.AcessoModuloSerializer">AcessoModuloSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.AcessoPermissaoField">AcessoPermissaoField (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.AcessoRecursoSerializer">AcessoRecursoSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
       <li><a href="api.html#apps.perfil.models.ModuloPermissaoUsuario.alterar">alterar (atributo apps.perfil.models.ModuloPermissaoUsuario)</a>
 </li>
       <li>
@@ -108,6 +117,55 @@
 
       <ul>
         <li><a href="api.html#module-apps.autenticacao.api.autenticacao">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.autorizacao_sgp.api.serializers
+
+      <ul>
+        <li><a href="api.html#module-apps.autorizacao_sgp.api.serializers">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.autorizacao_sgp.api.urls
+
+      <ul>
+        <li><a href="api.html#module-apps.autorizacao_sgp.api.urls">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.autorizacao_sgp.api.views
+
+      <ul>
+        <li><a href="api.html#module-apps.autorizacao_sgp.api.views">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.autorizacao_sgp.services.grupos_e_permissoes
+
+      <ul>
+        <li><a href="api.html#module-apps.autorizacao_sgp.services.grupos_e_permissoes">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.autorizacao_sgp.services.token_legado
+
+      <ul>
+        <li><a href="api.html#module-apps.autorizacao_sgp.services.token_legado">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.autorizacao_sgp.services.token_sgp
+
+      <ul>
+        <li><a href="api.html#module-apps.autorizacao_sgp.services.token_sgp">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.autorizacao_sgp.services.token_sondagem
+
+      <ul>
+        <li><a href="api.html#module-apps.autorizacao_sgp.services.token_sondagem">module</a>
 </li>
       </ul></li>
       <li>
@@ -166,11 +224,48 @@
         <li><a href="api.html#module-apps.perfil.api.views">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     apps.perfil.models
 
       <ul>
         <li><a href="api.html#module-apps.perfil.models">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.recuperacao_senha.api.serializers
+
+      <ul>
+        <li><a href="api.html#module-apps.recuperacao_senha.api.serializers">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.recuperacao_senha.api.views
+
+      <ul>
+        <li><a href="api.html#module-apps.recuperacao_senha.api.views">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.recuperacao_senha.models
+
+      <ul>
+        <li><a href="api.html#module-apps.recuperacao_senha.models">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.recuperacao_senha.services.recuperacao_senha
+
+      <ul>
+        <li><a href="api.html#module-apps.recuperacao_senha.services.recuperacao_senha">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.recuperacao_senha.services.sistemas
+
+      <ul>
+        <li><a href="api.html#module-apps.recuperacao_senha.services.sistemas">module</a>
 </li>
       </ul></li>
       <li>
@@ -180,8 +275,6 @@
         <li><a href="api.html#module-apps.tokens.api.serializers">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     apps.tokens.api.urls
 
@@ -256,12 +349,46 @@
 </li>
       <li><a href="api.html#apps.tokens.api.serializers.ValidarTokenResponseSerializer.claims">claims (atributo apps.tokens.api.serializers.ValidarTokenResponseSerializer)</a>
 </li>
+      <li><a href="api.html#apps.recuperacao_senha.models.SistemaRecuperacaoSenha.codigo_sistema">codigo_sistema (atributo apps.recuperacao_senha.models.SistemaRecuperacaoSenha)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.CodigoPermissaoConsultaSGPSerializer">CodigoPermissaoConsultaSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.CodigoPermissaoConsultaSGPSerializer.Meta">CodigoPermissaoConsultaSGPSerializer.Meta (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.CodigoPermissaoSGPSerializer">CodigoPermissaoSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.CodigoPermissaoSGPSerializer.Meta">CodigoPermissaoSGPSerializer.Meta (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.CodigosPermissoesSGPView">CodigosPermissoesSGPView (classe em apps.autorizacao_sgp.api.views)</a>
+</li>
       <li><a href="api.html#apps.tokens.token_enriquecido.compor_token_enriquecido">compor_token_enriquecido() (no módulo apps.tokens.token_enriquecido)</a>
 </li>
-      <li><a href="api.html#apps.perfil.models.ModuloPermissaoUsuario.consultar">consultar (atributo apps.perfil.models.ModuloPermissaoUsuario)</a>
+      <li><a href="api.html#apps.recuperacao_senha.services.recuperacao_senha.concluir_alteracao">concluir_alteracao() (no módulo apps.recuperacao_senha.services.recuperacao_senha)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.api.views.ConcluirAlteracaoView">ConcluirAlteracaoView (classe em apps.recuperacao_senha.api.views)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.api.serializers.ConclusaoSerializer">ConclusaoSerializer (classe em apps.recuperacao_senha.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.services.token_legado.ConfirmacaoContaIndisponivelError">ConfirmacaoContaIndisponivelError</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.autorizacao_sgp.services.token_legado.confirmar_conta">confirmar_conta() (no módulo apps.autorizacao_sgp.services.token_legado)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.ConsultaCatalogoSGPView">ConsultaCatalogoSGPView (classe em apps.autorizacao_sgp.api.views)</a>
+</li>
+      <li><a href="api.html#apps.perfil.models.ModuloPermissaoUsuario.consultar">consultar (atributo apps.perfil.models.ModuloPermissaoUsuario)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.services.recuperacao_senha.consultar_alteracao">consultar_alteracao() (no módulo apps.recuperacao_senha.services.recuperacao_senha)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.api.views.ConsultarAlteracaoView">ConsultarAlteracaoView (classe em apps.recuperacao_senha.api.views)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.services.token_legado.ContaInvalidaError">ContaInvalidaError</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.api.serializers.ContaSerializer">ContaSerializer (classe em apps.recuperacao_senha.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.api.serializers.ContextoSerializer">ContextoSerializer (classe em apps.recuperacao_senha.api.serializers)</a>
+</li>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.contrato_externo">contrato_externo (atributo apps.perfil.models.ProjecaoUsuario)</a>
 </li>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.cpf">cpf (atributo apps.perfil.models.ProjecaoUsuario)</a>
@@ -270,6 +397,8 @@
         <li><a href="api.html#apps.tokens.api.serializers.TokenEnriquecidoRequestSerializer.cpf">(atributo apps.tokens.api.serializers.TokenEnriquecidoRequestSerializer)</a>
 </li>
       </ul></li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.criada_em">criada_em (atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha)</a>
+</li>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.criado_em">criado_em (atributo apps.perfil.models.ProjecaoUsuario)</a>
 </li>
   </ul></td>
@@ -296,9 +425,17 @@
         <li><a href="api.html#apps.tokens.api.serializers.TokenEnriquecidoRequestSerializer.email">(atributo apps.tokens.api.serializers.TokenEnriquecidoRequestSerializer)</a>
 </li>
       </ul></li>
+      <li><a href="api.html#apps.autorizacao_sgp.services.token_sgp.emitir_token_sgp">emitir_token_sgp() (no módulo apps.autorizacao_sgp.services.token_sgp)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.services.token_sondagem.emitir_token_sondagem">emitir_token_sondagem() (no módulo apps.autorizacao_sgp.services.token_sondagem)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.estado">estado (atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha)</a>
+</li>
       <li><a href="api.html#apps.perfil.models.ModuloPermissaoUsuario.excluir">excluir (atributo apps.perfil.models.ModuloPermissaoUsuario)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.RecuperacaoSenha.expira_em">expira_em (atributo apps.recuperacao_senha.models.RecuperacaoSenha)</a>
 </li>
       <li><a href="api.html#apps.tokens.api.serializers.ValidarTokenResponseSerializer.expirado">expirado (atributo apps.tokens.api.serializers.ValidarTokenResponseSerializer)</a>
 </li>
@@ -308,9 +445,21 @@
 <h2 id="F">F</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api.html#apps.perfil.api.serializers.ModuloPermissaoUsuarioSerializer.Meta.fields">fields (atributo apps.perfil.api.serializers.ModuloPermissaoUsuarioSerializer.Meta)</a>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.CodigoPermissaoConsultaSGPSerializer.Meta.fields">fields (atributo apps.autorizacao_sgp.api.serializers.CodigoPermissaoConsultaSGPSerializer.Meta)</a>
 
       <ul>
+        <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoCargoSGPSerializer.Meta.fields">(atributo apps.autorizacao_sgp.api.serializers.GrupoCargoSGPSerializer.Meta)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoFuncaoAtividadeSGPSerializer.Meta.fields">(atributo apps.autorizacao_sgp.api.serializers.GrupoFuncaoAtividadeSGPSerializer.Meta)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoFuncaoExternaSGPSerializer.Meta.fields">(atributo apps.autorizacao_sgp.api.serializers.GrupoFuncaoExternaSGPSerializer.Meta)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoSGPSerializer.Meta.fields">(atributo apps.autorizacao_sgp.api.serializers.GrupoSGPSerializer.Meta)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.serializers.PermissaoGrupoSGPSerializer.Meta.fields">(atributo apps.autorizacao_sgp.api.serializers.PermissaoGrupoSGPSerializer.Meta)</a>
+</li>
+        <li><a href="api.html#apps.perfil.api.serializers.ModuloPermissaoUsuarioSerializer.Meta.fields">(atributo apps.perfil.api.serializers.ModuloPermissaoUsuarioSerializer.Meta)</a>
+</li>
         <li><a href="api.html#apps.perfil.api.serializers.PerfilUsuarioSerializer.Meta.fields">(atributo apps.perfil.api.serializers.PerfilUsuarioSerializer.Meta)</a>
 </li>
         <li><a href="api.html#apps.perfil.api.serializers.ProjecaoUsuarioReadSerializer.Meta.fields">(atributo apps.perfil.api.serializers.ProjecaoUsuarioReadSerializer.Meta)</a>
@@ -318,6 +467,38 @@
         <li><a href="api.html#apps.perfil.api.serializers.ProjecaoUsuarioSerializer.Meta.fields">(atributo apps.perfil.api.serializers.ProjecaoUsuarioSerializer.Meta)</a>
 </li>
       </ul></li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.ConsultaCatalogoSGPView.filter_backends">filter_backends (atributo apps.autorizacao_sgp.api.views.ConsultaCatalogoSGPView)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.CodigosPermissoesSGPView.filtro_serializer_class">filtro_serializer_class (atributo apps.autorizacao_sgp.api.views.CodigosPermissoesSGPView)</a>
+
+      <ul>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.ConsultaCatalogoSGPView.filtro_serializer_class">(atributo apps.autorizacao_sgp.api.views.ConsultaCatalogoSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposCargosSGPView.filtro_serializer_class">(atributo apps.autorizacao_sgp.api.views.GruposCargosSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposFuncoesAtividadeSGPView.filtro_serializer_class">(atributo apps.autorizacao_sgp.api.views.GruposFuncoesAtividadeSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposFuncoesExternasSGPView.filtro_serializer_class">(atributo apps.autorizacao_sgp.api.views.GruposFuncoesExternasSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposPermissoesSGPView.filtro_serializer_class">(atributo apps.autorizacao_sgp.api.views.GruposPermissoesSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposSGPView.filtro_serializer_class">(atributo apps.autorizacao_sgp.api.views.GruposSGPView)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.FiltroCodigoPermissaoSGPSerializer">FiltroCodigoPermissaoSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.FiltroGrupoCargoSGPSerializer">FiltroGrupoCargoSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.FiltroGrupoFuncaoAtividadeSGPSerializer">FiltroGrupoFuncaoAtividadeSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.FiltroGrupoFuncaoExternaSGPSerializer">FiltroGrupoFuncaoExternaSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.FiltroGrupoSGPSerializer">FiltroGrupoSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.FiltroPermissaoGrupoSGPSerializer">FiltroPermissaoGrupoSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -326,9 +507,23 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.tokens.services.TokenEnriquecidoService.gerar">gerar() (método estático apps.tokens.services.TokenEnriquecidoService)</a>
 </li>
-      <li><a href="api.html#apps.core.api.views.HealthCheckView.get">get() (método apps.core.api.views.HealthCheckView)</a>
+      <li><a href="api.html#apps.autorizacao_sgp.services.token_legado.gerar_token_legado">gerar_token_legado() (no módulo apps.autorizacao_sgp.services.token_legado)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.CodigosPermissoesSGPView.get">get() (método apps.autorizacao_sgp.api.views.CodigosPermissoesSGPView)</a>
 
       <ul>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposCargosSGPView.get">(método apps.autorizacao_sgp.api.views.GruposCargosSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposFuncoesAtividadeSGPView.get">(método apps.autorizacao_sgp.api.views.GruposFuncoesAtividadeSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposFuncoesExternasSGPView.get">(método apps.autorizacao_sgp.api.views.GruposFuncoesExternasSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposPermissoesSGPView.get">(método apps.autorizacao_sgp.api.views.GruposPermissoesSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposSGPView.get">(método apps.autorizacao_sgp.api.views.GruposSGPView)</a>
+</li>
+        <li><a href="api.html#apps.core.api.views.HealthCheckView.get">(método apps.core.api.views.HealthCheckView)</a>
+</li>
         <li><a href="api.html#apps.perfil.api.views.ProjecaoUsuarioView.get">(método apps.perfil.api.views.ProjecaoUsuarioView)</a>
 </li>
         <li><a href="api.html#apps.perfil.api.views.SistemasUsuarioView.get">(método apps.perfil.api.views.SistemasUsuarioView)</a>
@@ -336,15 +531,57 @@
         <li><a href="api.html#apps.tokens.api.views.JWKSView.get">(método apps.tokens.api.views.JWKSView)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.get_estado_display">get_estado_display() (método apps.recuperacao_senha.models.OperacaoAlteracaoSenha)</a>
+</li>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.get_next_by_atualizado_em">get_next_by_atualizado_em() (método apps.perfil.models.ProjecaoUsuario)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.get_next_by_criada_em">get_next_by_criada_em() (método apps.recuperacao_senha.models.OperacaoAlteracaoSenha)</a>
 </li>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.get_next_by_criado_em">get_next_by_criado_em() (método apps.perfil.models.ProjecaoUsuario)</a>
 </li>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.get_previous_by_atualizado_em">get_previous_by_atualizado_em() (método apps.perfil.models.ProjecaoUsuario)</a>
 </li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.get_previous_by_criada_em">get_previous_by_criada_em() (método apps.recuperacao_senha.models.OperacaoAlteracaoSenha)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.get_previous_by_criado_em">get_previous_by_criado_em() (método apps.perfil.models.ProjecaoUsuario)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.ConsultaCatalogoSGPView.get_queryset">get_queryset() (método apps.autorizacao_sgp.api.views.ConsultaCatalogoSGPView)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoCargoEntradaSGPSerializer">GrupoCargoEntradaSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoCargoSGPSerializer">GrupoCargoSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoCargoSGPSerializer.Meta">GrupoCargoSGPSerializer.Meta (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoEntradaSGPSerializer">GrupoEntradaSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoFuncaoAtividadeEntradaSGPSerializer">GrupoFuncaoAtividadeEntradaSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoFuncaoAtividadeSGPSerializer">GrupoFuncaoAtividadeSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoFuncaoAtividadeSGPSerializer.Meta">GrupoFuncaoAtividadeSGPSerializer.Meta (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoFuncaoExternaEntradaSGPSerializer">GrupoFuncaoExternaEntradaSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoFuncaoExternaSGPSerializer">GrupoFuncaoExternaSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoFuncaoExternaSGPSerializer.Meta">GrupoFuncaoExternaSGPSerializer.Meta (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposCargosSGPView">GruposCargosSGPView (classe em apps.autorizacao_sgp.api.views)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposFuncoesAtividadeSGPView">GruposFuncoesAtividadeSGPView (classe em apps.autorizacao_sgp.api.views)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposFuncoesExternasSGPView">GruposFuncoesExternasSGPView (classe em apps.autorizacao_sgp.api.views)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoSGPSerializer">GrupoSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoSGPSerializer.Meta">GrupoSGPSerializer.Meta (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposPermissoesSGPView">GruposPermissoesSGPView (classe em apps.autorizacao_sgp.api.views)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposSGPView">GruposSGPView (classe em apps.autorizacao_sgp.api.views)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -352,10 +589,14 @@
 <h2 id="H">H</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api.html#apps.core.api.views.HealthCheckView">HealthCheckView (classe em apps.core.api.views)</a>
+      <li><a href="api.html#apps.recuperacao_senha.api.views.RecuperacaoBaseView.handle_exception">handle_exception() (método apps.recuperacao_senha.api.views.RecuperacaoBaseView)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.services.recuperacao_senha.hash_token">hash_token() (no módulo apps.recuperacao_senha.services.recuperacao_senha)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.core.api.views.HealthCheckView">HealthCheckView (classe em apps.core.api.views)</a>
+</li>
       <li><a href="api.html#apps.core.api.serializers.HealthStatusSerializer">HealthStatusSerializer (classe em apps.core.api.serializers)</a>
 </li>
   </ul></td>
@@ -369,9 +610,17 @@
       <ul>
         <li><a href="api.html#apps.perfil.models.PerfilUsuario.id">(atributo apps.perfil.models.PerfilUsuario)</a>
 </li>
+        <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.id">(atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha)</a>
+</li>
+        <li><a href="api.html#apps.recuperacao_senha.models.RecuperacaoSenha.id">(atributo apps.recuperacao_senha.models.RecuperacaoSenha)</a>
+</li>
+        <li><a href="api.html#apps.recuperacao_senha.models.SistemaRecuperacaoSenha.id">(atributo apps.recuperacao_senha.models.SistemaRecuperacaoSenha)</a>
+</li>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.Estado.INCERTA">INCERTA (atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha.Estado)</a>
+</li>
       <li><a href="api.html#apps.perfil.models.ModuloPermissaoUsuario.inserir">inserir (atributo apps.perfil.models.ModuloPermissaoUsuario)</a>
 </li>
       <li><a href="api.html#apps.cache.services.CacheService.invalidar">invalidar() (método estático apps.cache.services.CacheService)</a>
@@ -380,6 +629,10 @@
         <li><a href="api.html#apps.tokens.services.TokenEnriquecidoService.invalidar">(método estático apps.tokens.services.TokenEnriquecidoService)</a>
 </li>
       </ul></li>
+      <li><a href="api.html#apps.tokens.services.TokenEnriquecidoService.invalidar_contexto">invalidar_contexto() (método estático apps.tokens.services.TokenEnriquecidoService)</a>
+</li>
+      <li><a href="api.html#apps.cache.services.CacheService.invalidar_padrao">invalidar_padrao() (método estático apps.cache.services.CacheService)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -402,17 +655,47 @@
 <h2 id="L">L</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.login">login (atributo apps.perfil.models.ProjecaoUsuario)</a>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.CodigoPermissaoSGPSerializer.Meta.list_serializer_class">list_serializer_class (atributo apps.autorizacao_sgp.api.serializers.CodigoPermissaoSGPSerializer.Meta)</a>
+
+      <ul>
+        <li><a href="api.html#apps.recuperacao_senha.api.serializers.SistemaRecuperacaoSerializer.Meta.list_serializer_class">(atributo apps.recuperacao_senha.api.serializers.SistemaRecuperacaoSerializer.Meta)</a>
 </li>
+      </ul></li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.ListaCodigosPermissaoSerializer">ListaCodigosPermissaoSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.recuperacao_senha.api.serializers.ListaSistemasRecuperacaoSerializer">ListaSistemasRecuperacaoSerializer (classe em apps.recuperacao_senha.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.login">login (atributo apps.perfil.models.ProjecaoUsuario)</a>
+
+      <ul>
+        <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.login">(atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha)</a>
+</li>
+        <li><a href="api.html#apps.recuperacao_senha.models.RecuperacaoSenha.login">(atributo apps.recuperacao_senha.models.RecuperacaoSenha)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="M">M</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api.html#apps.perfil.api.serializers.ModuloPermissaoUsuarioSerializer.Meta.model">model (atributo apps.perfil.api.serializers.ModuloPermissaoUsuarioSerializer.Meta)</a>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.CodigoPermissaoConsultaSGPSerializer.Meta.model">model (atributo apps.autorizacao_sgp.api.serializers.CodigoPermissaoConsultaSGPSerializer.Meta)</a>
 
       <ul>
+        <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoCargoSGPSerializer.Meta.model">(atributo apps.autorizacao_sgp.api.serializers.GrupoCargoSGPSerializer.Meta)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoFuncaoAtividadeSGPSerializer.Meta.model">(atributo apps.autorizacao_sgp.api.serializers.GrupoFuncaoAtividadeSGPSerializer.Meta)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoFuncaoExternaSGPSerializer.Meta.model">(atributo apps.autorizacao_sgp.api.serializers.GrupoFuncaoExternaSGPSerializer.Meta)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.serializers.GrupoSGPSerializer.Meta.model">(atributo apps.autorizacao_sgp.api.serializers.GrupoSGPSerializer.Meta)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.serializers.PermissaoGrupoSGPSerializer.Meta.model">(atributo apps.autorizacao_sgp.api.serializers.PermissaoGrupoSGPSerializer.Meta)</a>
+</li>
+        <li><a href="api.html#apps.perfil.api.serializers.ModuloPermissaoUsuarioSerializer.Meta.model">(atributo apps.perfil.api.serializers.ModuloPermissaoUsuarioSerializer.Meta)</a>
+</li>
         <li><a href="api.html#apps.perfil.api.serializers.PerfilUsuarioSerializer.Meta.model">(atributo apps.perfil.api.serializers.PerfilUsuarioSerializer.Meta)</a>
 </li>
         <li><a href="api.html#apps.perfil.api.serializers.ProjecaoUsuarioReadSerializer.Meta.model">(atributo apps.perfil.api.serializers.ProjecaoUsuarioReadSerializer.Meta)</a>
@@ -425,6 +708,20 @@
 
       <ul>
         <li><a href="api.html#module-apps.autenticacao.api.autenticacao">apps.autenticacao.api.autenticacao</a>
+</li>
+        <li><a href="api.html#module-apps.autorizacao_sgp.api.serializers">apps.autorizacao_sgp.api.serializers</a>
+</li>
+        <li><a href="api.html#module-apps.autorizacao_sgp.api.urls">apps.autorizacao_sgp.api.urls</a>
+</li>
+        <li><a href="api.html#module-apps.autorizacao_sgp.api.views">apps.autorizacao_sgp.api.views</a>
+</li>
+        <li><a href="api.html#module-apps.autorizacao_sgp.services.grupos_e_permissoes">apps.autorizacao_sgp.services.grupos_e_permissoes</a>
+</li>
+        <li><a href="api.html#module-apps.autorizacao_sgp.services.token_legado">apps.autorizacao_sgp.services.token_legado</a>
+</li>
+        <li><a href="api.html#module-apps.autorizacao_sgp.services.token_sgp">apps.autorizacao_sgp.services.token_sgp</a>
+</li>
+        <li><a href="api.html#module-apps.autorizacao_sgp.services.token_sondagem">apps.autorizacao_sgp.services.token_sondagem</a>
 </li>
         <li><a href="api.html#module-apps.cache.chaves">apps.cache.chaves</a>
 </li>
@@ -443,6 +740,16 @@
         <li><a href="api.html#module-apps.perfil.api.views">apps.perfil.api.views</a>
 </li>
         <li><a href="api.html#module-apps.perfil.models">apps.perfil.models</a>
+</li>
+        <li><a href="api.html#module-apps.recuperacao_senha.api.serializers">apps.recuperacao_senha.api.serializers</a>
+</li>
+        <li><a href="api.html#module-apps.recuperacao_senha.api.views">apps.recuperacao_senha.api.views</a>
+</li>
+        <li><a href="api.html#module-apps.recuperacao_senha.models">apps.recuperacao_senha.models</a>
+</li>
+        <li><a href="api.html#module-apps.recuperacao_senha.services.recuperacao_senha">apps.recuperacao_senha.services.recuperacao_senha</a>
+</li>
+        <li><a href="api.html#module-apps.recuperacao_senha.services.sistemas">apps.recuperacao_senha.services.sistemas</a>
 </li>
         <li><a href="api.html#module-apps.tokens.api.serializers">apps.tokens.api.serializers</a>
 </li>
@@ -477,6 +784,8 @@
 </li>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.modulos_permissao">modulos_permissao (atributo apps.perfil.models.ProjecaoUsuario)</a>
 </li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.motivo">motivo (atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -492,6 +801,10 @@
 </li>
       </ul></li>
   </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.recuperacao_senha.models.SistemaRecuperacaoSenha.nome_sistema">nome_sistema (atributo apps.recuperacao_senha.models.SistemaRecuperacaoSenha)</a>
+</li>
+  </ul></td>
 </tr></table>
 
 <h2 id="O">O</h2>
@@ -504,14 +817,34 @@
 </li>
         <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.objects">(atributo apps.perfil.models.ProjecaoUsuario)</a>
 </li>
+        <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.objects">(atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha)</a>
+</li>
+        <li><a href="api.html#apps.recuperacao_senha.models.RecuperacaoSenha.objects">(atributo apps.recuperacao_senha.models.RecuperacaoSenha)</a>
+</li>
+        <li><a href="api.html#apps.recuperacao_senha.models.SistemaRecuperacaoSenha.objects">(atributo apps.recuperacao_senha.models.SistemaRecuperacaoSenha)</a>
+</li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.cache.services.CacheService.obter">obter() (método estático apps.cache.services.CacheService)</a>
 </li>
       <li><a href="api.html#apps.tokens.libs.jwt_validacao.obter_chave_publica_por_kid">obter_chave_publica_por_kid() (no módulo apps.tokens.libs.jwt_validacao)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.autorizacao_sgp.services.token_legado.obter_configuracao_jwt">obter_configuracao_jwt() (no módulo apps.autorizacao_sgp.services.token_legado)</a>
+</li>
       <li><a href="api.html#apps.tokens.libs.jwks.obter_jwks">obter_jwks() (no módulo apps.tokens.libs.jwks)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.RecuperacaoSenha.operacao_id">operacao_id (atributo apps.recuperacao_senha.models.RecuperacaoSenha)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha">OperacaoAlteracaoSenha (classe em apps.recuperacao_senha.models)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.DoesNotExist">OperacaoAlteracaoSenha.DoesNotExist</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.Estado">OperacaoAlteracaoSenha.Estado (classe em apps.recuperacao_senha.models)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.MultipleObjectsReturned">OperacaoAlteracaoSenha.MultipleObjectsReturned</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.RecuperacaoSenha.operacaoalteracaosenha_set">operacaoalteracaosenha_set (atributo apps.recuperacao_senha.models.RecuperacaoSenha)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -519,6 +852,10 @@
 <h2 id="P">P</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.recuperacao_senha.models.SistemaRecuperacaoSenha.pagina_recuperacao_senha">pagina_recuperacao_senha (atributo apps.recuperacao_senha.models.SistemaRecuperacaoSenha)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.ConsultaCatalogoSGPView.pagination_class">pagination_class (atributo apps.autorizacao_sgp.api.views.ConsultaCatalogoSGPView)</a>
+</li>
       <li><a href="api.html#apps.tokens.api.serializers.TokenEnriquecidoRequestSerializer.perfil">perfil (atributo apps.tokens.api.serializers.TokenEnriquecidoRequestSerializer)</a>
 </li>
       <li><a href="api.html#apps.perfil.models.PerfilUsuario">PerfilUsuario (classe em apps.perfil.models)</a>
@@ -533,6 +870,12 @@
 </li>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.perfis">perfis (atributo apps.perfil.models.ProjecaoUsuario)</a>
 </li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.PermissaoGrupoEntradaSGPSerializer">PermissaoGrupoEntradaSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.PermissaoGrupoSGPSerializer">PermissaoGrupoSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.PermissaoGrupoSGPSerializer.Meta">PermissaoGrupoSGPSerializer.Meta (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
       <li><a href="api.html#apps.core.api.views.HealthCheckView.permission_classes">permission_classes (atributo apps.core.api.views.HealthCheckView)</a>
 
       <ul>
@@ -541,14 +884,32 @@
       </ul></li>
       <li><a href="api.html#apps.tokens.api.serializers.TokenEnriquecidoResponseSerializer.permissoes">permissoes (atributo apps.tokens.api.serializers.TokenEnriquecidoResponseSerializer)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api.html#apps.tokens.api.views.TokenEnriquecidoView.post">post() (método apps.tokens.api.views.TokenEnriquecidoView)</a>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.PushBatchAutorizacaoSGPView.post">post() (método apps.autorizacao_sgp.api.views.PushBatchAutorizacaoSGPView)</a>
 
       <ul>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.TokenSGPView.post">(método apps.autorizacao_sgp.api.views.TokenSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.TokenSondagemView.post">(método apps.autorizacao_sgp.api.views.TokenSondagemView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.TraduzirPermissoesSGPView.post">(método apps.autorizacao_sgp.api.views.TraduzirPermissoesSGPView)</a>
+</li>
+        <li><a href="api.html#apps.recuperacao_senha.api.views.ConcluirAlteracaoView.post">(método apps.recuperacao_senha.api.views.ConcluirAlteracaoView)</a>
+</li>
+        <li><a href="api.html#apps.recuperacao_senha.api.views.ConsultarAlteracaoView.post">(método apps.recuperacao_senha.api.views.ConsultarAlteracaoView)</a>
+</li>
+        <li><a href="api.html#apps.recuperacao_senha.api.views.ReservarAlteracaoView.post">(método apps.recuperacao_senha.api.views.ReservarAlteracaoView)</a>
+</li>
+        <li><a href="api.html#apps.recuperacao_senha.api.views.SolicitarView.post">(método apps.recuperacao_senha.api.views.SolicitarView)</a>
+</li>
+        <li><a href="api.html#apps.recuperacao_senha.api.views.ValidarView.post">(método apps.recuperacao_senha.api.views.ValidarView)</a>
+</li>
+        <li><a href="api.html#apps.tokens.api.views.TokenEnriquecidoView.post">(método apps.tokens.api.views.TokenEnriquecidoView)</a>
+</li>
         <li><a href="api.html#apps.tokens.api.views.ValidarTokenView.post">(método apps.tokens.api.views.ValidarTokenView)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario">ProjecaoUsuario (classe em apps.perfil.models)</a>
 </li>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.DoesNotExist">ProjecaoUsuario.DoesNotExist</a>
@@ -565,14 +926,68 @@
 </li>
       <li><a href="api.html#apps.perfil.api.views.ProjecaoUsuarioView">ProjecaoUsuarioView (classe em apps.perfil.api.views)</a>
 </li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.PushBatchAutorizacaoSGPSerializer">PushBatchAutorizacaoSGPSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.PushBatchAutorizacaoSGPView">PushBatchAutorizacaoSGPView (classe em apps.autorizacao_sgp.api.views)</a>
+</li>
       <li><a href="api.html#apps.perfil.api.views.ProjecaoUsuarioView.put">put() (método apps.perfil.api.views.ProjecaoUsuarioView)</a>
 </li>
+  </ul></td>
+</tr></table>
+
+<h2 id="Q">Q</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.CodigosPermissoesSGPView.queryset">queryset (atributo apps.autorizacao_sgp.api.views.CodigosPermissoesSGPView)</a>
+
+      <ul>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposCargosSGPView.queryset">(atributo apps.autorizacao_sgp.api.views.GruposCargosSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposFuncoesAtividadeSGPView.queryset">(atributo apps.autorizacao_sgp.api.views.GruposFuncoesAtividadeSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposFuncoesExternasSGPView.queryset">(atributo apps.autorizacao_sgp.api.views.GruposFuncoesExternasSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposPermissoesSGPView.queryset">(atributo apps.autorizacao_sgp.api.views.GruposPermissoesSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposSGPView.queryset">(atributo apps.autorizacao_sgp.api.views.GruposSGPView)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.recuperacao_senha.models.RecuperacaoSenha.realm">realm (atributo apps.recuperacao_senha.models.RecuperacaoSenha)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.recuperacao">recuperacao (atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.recuperacao_id">recuperacao_id (atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.api.views.RecuperacaoBaseView">RecuperacaoBaseView (classe em apps.recuperacao_senha.api.views)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.RecuperacaoSenha">RecuperacaoSenha (classe em apps.recuperacao_senha.models)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.RecuperacaoSenha.DoesNotExist">RecuperacaoSenha.DoesNotExist</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.RecuperacaoSenha.MultipleObjectsReturned">RecuperacaoSenha.MultipleObjectsReturned</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.services.recuperacao_senha.RecuperacaoSenhaError">RecuperacaoSenhaError</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.RecursoAutorizacaoSerializer">RecursoAutorizacaoSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.Estado.REJEITADA">REJEITADA (atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha.Estado)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.Estado.RESERVADA">RESERVADA (atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha.Estado)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.services.recuperacao_senha.reservar_alteracao">reservar_alteracao() (no módulo apps.recuperacao_senha.services.recuperacao_senha)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.api.views.ReservarAlteracaoView">ReservarAlteracaoView (classe em apps.recuperacao_senha.api.views)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.api.serializers.ReservaSerializer">ReservaSerializer (classe em apps.recuperacao_senha.api.serializers)</a>
+</li>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.rf">rf (atributo apps.perfil.models.ProjecaoUsuario)</a>
 
       <ul>
@@ -595,6 +1010,22 @@
         <li><a href="api.html#apps.tokens.api.views.JWKSView.schema">(atributo apps.tokens.api.views.JWKSView)</a>
 </li>
       </ul></li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.CodigosPermissoesSGPView.serializer_class">serializer_class (atributo apps.autorizacao_sgp.api.views.CodigosPermissoesSGPView)</a>
+
+      <ul>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposCargosSGPView.serializer_class">(atributo apps.autorizacao_sgp.api.views.GruposCargosSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposFuncoesAtividadeSGPView.serializer_class">(atributo apps.autorizacao_sgp.api.views.GruposFuncoesAtividadeSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposFuncoesExternasSGPView.serializer_class">(atributo apps.autorizacao_sgp.api.views.GruposFuncoesExternasSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposPermissoesSGPView.serializer_class">(atributo apps.autorizacao_sgp.api.views.GruposPermissoesSGPView)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.views.GruposSGPView.serializer_class">(atributo apps.autorizacao_sgp.api.views.GruposSGPView)</a>
+</li>
+      </ul></li>
+      <li><a href="api.html#apps.recuperacao_senha.services.sistemas.sincronizar_sistemas">sincronizar_sistemas() (no módulo apps.recuperacao_senha.services.sistemas)</a>
+</li>
       <li><a href="api.html#apps.perfil.models.ModuloPermissaoUsuario.sistema_id">sistema_id (atributo apps.perfil.models.ModuloPermissaoUsuario)</a>
 
       <ul>
@@ -607,6 +1038,16 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.perfil.models.ModuloPermissaoUsuario.sistema_nome">sistema_nome (atributo apps.perfil.models.ModuloPermissaoUsuario)</a>
 </li>
+      <li><a href="api.html#apps.recuperacao_senha.models.SistemaRecuperacaoSenha">SistemaRecuperacaoSenha (classe em apps.recuperacao_senha.models)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.SistemaRecuperacaoSenha.DoesNotExist">SistemaRecuperacaoSenha.DoesNotExist</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.SistemaRecuperacaoSenha.MultipleObjectsReturned">SistemaRecuperacaoSenha.MultipleObjectsReturned</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.api.serializers.SistemaRecuperacaoSerializer">SistemaRecuperacaoSerializer (classe em apps.recuperacao_senha.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.api.serializers.SistemaRecuperacaoSerializer.Meta">SistemaRecuperacaoSerializer.Meta (classe em apps.recuperacao_senha.api.serializers)</a>
+</li>
       <li><a href="api.html#apps.perfil.api.serializers.SistemasUsuarioResponseSerializer">SistemasUsuarioResponseSerializer (classe em apps.perfil.api.serializers)</a>
 </li>
       <li><a href="api.html#apps.perfil.api.views.SistemasUsuarioView">SistemasUsuarioView (classe em apps.perfil.api.views)</a>
@@ -615,7 +1056,15 @@
 </li>
       <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.situacao">situacao (atributo apps.perfil.models.ProjecaoUsuario)</a>
 </li>
+      <li><a href="api.html#apps.recuperacao_senha.api.serializers.SolicitacaoSerializer">SolicitacaoSerializer (classe em apps.recuperacao_senha.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.services.recuperacao_senha.solicitar">solicitar() (no módulo apps.recuperacao_senha.services.recuperacao_senha)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.api.views.SolicitarView">SolicitarView (classe em apps.recuperacao_senha.api.views)</a>
+</li>
       <li><a href="api.html#apps.core.api.serializers.HealthStatusSerializer.status">status (atributo apps.core.api.serializers.HealthStatusSerializer)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.Estado.SUCESSO">SUCESSO (atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha.Estado)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -623,6 +1072,10 @@
 <h2 id="T">T</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.AcessoPermissaoField.to_internal_value">to_internal_value() (método apps.autorizacao_sgp.api.serializers.AcessoPermissaoField)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.AcessoPermissaoField.to_representation">to_representation() (método apps.autorizacao_sgp.api.serializers.AcessoPermissaoField)</a>
+</li>
       <li><a href="api.html#apps.tokens.api.serializers.TokenEnriquecidoResponseSerializer.token">token (atributo apps.tokens.api.serializers.TokenEnriquecidoResponseSerializer)</a>
 
       <ul>
@@ -631,8 +1084,12 @@
       </ul></li>
       <li><a href="api.html#apps.cache.chaves.token_enriquecido">token_enriquecido() (no módulo apps.cache.chaves)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.recuperacao_senha.models.OperacaoAlteracaoSenha.token_hash">token_hash (atributo apps.recuperacao_senha.models.OperacaoAlteracaoSenha)</a>
+
+      <ul>
+        <li><a href="api.html#apps.recuperacao_senha.models.RecuperacaoSenha.token_hash">(atributo apps.recuperacao_senha.models.RecuperacaoSenha)</a>
+</li>
+      </ul></li>
       <li><a href="api.html#apps.tokens.api.serializers.TokenEnriquecidoRequestSerializer">TokenEnriquecidoRequestSerializer (classe em apps.tokens.api.serializers)</a>
 </li>
       <li><a href="api.html#apps.tokens.api.serializers.TokenEnriquecidoResponseSerializer">TokenEnriquecidoResponseSerializer (classe em apps.tokens.api.serializers)</a>
@@ -640,6 +1097,32 @@
       <li><a href="api.html#apps.tokens.services.TokenEnriquecidoService">TokenEnriquecidoService (classe em apps.tokens.services)</a>
 </li>
       <li><a href="api.html#apps.tokens.api.views.TokenEnriquecidoView">TokenEnriquecidoView (classe em apps.tokens.api.views)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.cache.chaves.tokens_enriquecidos_usuario">tokens_enriquecidos_usuario() (no módulo apps.cache.chaves)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.api.serializers.TokenSerializer">TokenSerializer (classe em apps.recuperacao_senha.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.TokenSGPRequestSerializer">TokenSGPRequestSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.TokenSGPResponseSerializer">TokenSGPResponseSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.TokenSGPView">TokenSGPView (classe em apps.autorizacao_sgp.api.views)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.TokenSondagemRequestSerializer">TokenSondagemRequestSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.TokenSondagemResponseSerializer">TokenSondagemResponseSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.TokenSondagemView">TokenSondagemView (classe em apps.autorizacao_sgp.api.views)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.services.grupos_e_permissoes.traduzir_permissoes_sgp">traduzir_permissoes_sgp() (no módulo apps.autorizacao_sgp.services.grupos_e_permissoes)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.services.grupos_e_permissoes.traduzir_permissoes_sondagem">traduzir_permissoes_sondagem() (no módulo apps.autorizacao_sgp.services.grupos_e_permissoes)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.TraduzirPermissoesSerializer">TraduzirPermissoesSerializer (classe em apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.views.TraduzirPermissoesSGPView">TraduzirPermissoesSGPView (classe em apps.autorizacao_sgp.api.views)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -655,8 +1138,6 @@
         <li><a href="api.html#apps.perfil.models.PerfilUsuario.usuario">(atributo apps.perfil.models.PerfilUsuario)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.perfil.models.ModuloPermissaoUsuario.usuario_id">usuario_id (atributo apps.perfil.models.ModuloPermissaoUsuario)</a>
 
       <ul>
@@ -664,23 +1145,47 @@
 </li>
         <li><a href="api.html#apps.perfil.models.ProjecaoUsuario.usuario_id">(atributo apps.perfil.models.ProjecaoUsuario)</a>
 </li>
+        <li><a href="api.html#apps.recuperacao_senha.models.RecuperacaoSenha.usuario_id">(atributo apps.recuperacao_senha.models.RecuperacaoSenha)</a>
+</li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.recuperacao_senha.dtos.UsuarioIdentidade">UsuarioIdentidade (classe em apps.recuperacao_senha.dtos)</a>
+</li>
   </ul></td>
 </tr></table>
 
 <h2 id="V">V</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.recuperacao_senha.services.recuperacao_senha.validar">validar() (no módulo apps.recuperacao_senha.services.recuperacao_senha)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.validar_mapeamentos_sgp">validar_mapeamentos_sgp() (no módulo apps.autorizacao_sgp.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.recuperacao_senha.services.recuperacao_senha.validar_senha">validar_senha() (no módulo apps.recuperacao_senha.services.recuperacao_senha)</a>
+</li>
       <li><a href="api.html#apps.tokens.libs.jwt_validacao.validar_token">validar_token() (no módulo apps.tokens.libs.jwt_validacao)</a>
 </li>
       <li><a href="api.html#apps.tokens.api.serializers.ValidarTokenRequestSerializer">ValidarTokenRequestSerializer (classe em apps.tokens.api.serializers)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.tokens.api.serializers.ValidarTokenResponseSerializer">ValidarTokenResponseSerializer (classe em apps.tokens.api.serializers)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.tokens.api.views.ValidarTokenView">ValidarTokenView (classe em apps.tokens.api.views)</a>
 </li>
+      <li><a href="api.html#apps.recuperacao_senha.api.views.ValidarView">ValidarView (classe em apps.recuperacao_senha.api.views)</a>
+</li>
+      <li><a href="api.html#apps.autorizacao_sgp.api.serializers.ListaCodigosPermissaoSerializer.validate">validate() (método apps.autorizacao_sgp.api.serializers.ListaCodigosPermissaoSerializer)</a>
+
+      <ul>
+        <li><a href="api.html#apps.autorizacao_sgp.api.serializers.PushBatchAutorizacaoSGPSerializer.validate">(método apps.autorizacao_sgp.api.serializers.PushBatchAutorizacaoSGPSerializer)</a>
+</li>
+        <li><a href="api.html#apps.autorizacao_sgp.api.serializers.TokenSGPRequestSerializer.validate">(método apps.autorizacao_sgp.api.serializers.TokenSGPRequestSerializer)</a>
+</li>
+        <li><a href="api.html#apps.recuperacao_senha.api.serializers.ListaSistemasRecuperacaoSerializer.validate">(método apps.recuperacao_senha.api.serializers.ListaSistemasRecuperacaoSerializer)</a>
+</li>
+      </ul></li>
       <li><a href="api.html#apps.tokens.api.serializers.ValidarTokenResponseSerializer.valido">valido (atributo apps.tokens.api.serializers.ValidarTokenResponseSerializer)</a>
 </li>
   </ul></td>

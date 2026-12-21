@@ -1,0 +1,717 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="pt-BR" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apps.autorizacao_sgp.api.serializers &mdash; SME-Identidade-Token-Microsservico</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=c0c8e3fa"></script>
+      <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../../_static/translations.js?v=71a39b36"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Índice" href="../../../../genindex.html" />
+    <link rel="search" title="Buscar" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            SME-Identidade-Token-Microsservico
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Pesquisar documentos" aria-label="Pesquisar documentos" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navegação">
+              <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/visao_geral.html">Visão Geral</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/fluxo_token_enriquecido.html">Fluxo do Token JWT Enriquecido</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Referência de código</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu de navegação móvel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">SME-Identidade-Token-Microsservico</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Navegação da página">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Código do módulo</a></li>
+      <li class="breadcrumb-item active">apps.autorizacao_sgp.api.serializers</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Código-fonte para apps.autorizacao_sgp.api.serializers</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Contratos de grupos e permissões SGP."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">cast</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">drf_spectacular.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">PolymorphicProxySerializer</span><span class="p">,</span>
+    <span class="n">extend_schema_field</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">serializers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.autorizacao_sgp.models</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CodigoPermissaoSGP</span><span class="p">,</span>
+    <span class="n">GrupoCargoSGP</span><span class="p">,</span>
+    <span class="n">GrupoFuncaoAtividadeSGP</span><span class="p">,</span>
+    <span class="n">GrupoFuncaoExternaSGP</span><span class="p">,</span>
+    <span class="n">GrupoSGP</span><span class="p">,</span>
+    <span class="n">PermissaoGrupoSGP</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.parametros_sgp.api.serializers</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParametroEntradaSGPSerializer</span>
+
+
+<div class="viewcode-block" id="AcessoModuloSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.AcessoModuloSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AcessoModuloSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Valida o formato numérico de permissão mantido por compatibilidade."""</span>
+
+    <span class="n">modulo_id</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">()</span>
+    <span class="n">acao</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ChoiceField</span><span class="p">(</span><span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span></div>
+
+
+
+<div class="viewcode-block" id="RecursoAutorizacaoSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.RecursoAutorizacaoSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RecursoAutorizacaoSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Identificador e atributos de origem de um recurso de autorização."""</span>
+
+    <span class="nb">id</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">trim_whitespace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">atributos</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">DictField</span><span class="p">(</span>
+        <span class="n">child</span><span class="o">=</span><span class="n">serializers</span><span class="o">.</span><span class="n">ListField</span><span class="p">(</span>
+            <span class="n">child</span><span class="o">=</span><span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">trim_whitespace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="p">)</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="AcessoRecursoSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.AcessoRecursoSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AcessoRecursoSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Ações concedidas sobre um recurso, sem equivalências numéricas."""</span>
+
+    <span class="n">recurso</span> <span class="o">=</span> <span class="n">RecursoAutorizacaoSerializer</span><span class="p">()</span>
+    <span class="n">acoes</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ListField</span><span class="p">(</span>
+        <span class="n">child</span><span class="o">=</span><span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">trim_whitespace</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">allow_empty</span><span class="o">=</span><span class="kc">False</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="AcessoPermissaoField">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.AcessoPermissaoField">[documentos]</a>
+<span class="nd">@extend_schema_field</span><span class="p">(</span>
+    <span class="n">PolymorphicProxySerializer</span><span class="p">(</span>
+        <span class="n">component_name</span><span class="o">=</span><span class="s2">"AcessoPermissao"</span><span class="p">,</span>
+        <span class="n">serializers</span><span class="o">=</span><span class="p">[</span><span class="n">AcessoRecursoSerializer</span><span class="p">,</span> <span class="n">AcessoModuloSerializer</span><span class="p">],</span>
+        <span class="n">resource_type_field_name</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">AcessoPermissaoField</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Field</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Aceita recursos e ações ou o formato numérico de transição."""</span>
+
+<div class="viewcode-block" id="AcessoPermissaoField.to_internal_value">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.AcessoPermissaoField.to_internal_value">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_internal_value</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Valida um acesso sem misturar os dois formatos.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            data: Recurso e ações ou módulo e ação numéricos.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Acesso validado no formato recebido.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            serializers.ValidationError: Se o formato estiver incompleto</span>
+<span class="sd">                ou combinar campos dos dois contratos.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">(</span><span class="s2">"Acesso deve ser um objeto."</span><span class="p">)</span>
+        <span class="n">recurso</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">({</span><span class="s2">"recurso"</span><span class="p">,</span> <span class="s2">"acoes"</span><span class="p">}</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+        <span class="n">legado</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">({</span><span class="s2">"modulo_id"</span><span class="p">,</span> <span class="s2">"acao"</span><span class="p">}</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">recurso</span> <span class="ow">and</span> <span class="n">legado</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">(</span>
+                <span class="s2">"Formatos de acesso conflitantes."</span>
+            <span class="p">)</span>
+        <span class="n">tipo</span> <span class="o">=</span> <span class="n">AcessoRecursoSerializer</span> <span class="k">if</span> <span class="n">recurso</span> <span class="k">else</span> <span class="n">AcessoModuloSerializer</span>
+        <span class="n">entrada</span> <span class="o">=</span> <span class="n">tipo</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">entrada</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">raise_exception</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">entrada</span><span class="o">.</span><span class="n">validated_data</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AcessoPermissaoField.to_representation">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.AcessoPermissaoField.to_representation">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_representation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Preserva a representação do acesso validado.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            value: Acesso validado no formato recebido.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Representação do acesso sem alterar suas equivalências.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">value</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="TraduzirPermissoesSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.TraduzirPermissoesSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TraduzirPermissoesSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Recebe concessões com contrato independente do provedor."""</span>
+
+    <span class="n">acessos</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ListField</span><span class="p">(</span><span class="n">child</span><span class="o">=</span><span class="n">AcessoPermissaoField</span><span class="p">())</span></div>
+
+
+
+<div class="viewcode-block" id="TokenSondagemRequestSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.TokenSondagemRequestSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TokenSondagemRequestSerializer</span><span class="p">(</span><span class="n">TraduzirPermissoesSerializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Recebe a conta, o perfil e os acessos obtidos pelo gateway."""</span>
+
+    <span class="n">id_conta</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">()</span>
+    <span class="n">login</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">trim_whitespace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">nome</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">allow_blank</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">trim_whitespace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">rf</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">allow_blank</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">trim_whitespace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">perfil</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">UUIDField</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="TokenSondagemResponseSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.TokenSondagemResponseSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TokenSondagemResponseSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Pacote de dados de acesso consumido pela Sondagem."""</span>
+
+    <span class="n">token</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">()</span>
+    <span class="n">dataExpiracaoToken</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">DateTimeField</span><span class="p">(</span><span class="n">default_timezone</span><span class="o">=</span><span class="n">UTC</span><span class="p">)</span>
+    <span class="n">permissoes</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ListField</span><span class="p">(</span><span class="n">child</span><span class="o">=</span><span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">())</span></div>
+
+
+
+<div class="viewcode-block" id="TokenSGPRequestSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.TokenSGPRequestSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TokenSGPRequestSerializer</span><span class="p">(</span><span class="n">TraduzirPermissoesSerializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Valida os dados necessários à emissão do JWT legado do SGP."""</span>
+
+    <span class="n">id_conta</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">()</span>
+    <span class="n">login</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">trim_whitespace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">nome</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
+        <span class="n">allow_blank</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">trim_whitespace</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">rf</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
+        <span class="n">allow_blank</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">trim_whitespace</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">perfil</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">UUIDField</span><span class="p">()</span>
+    <span class="n">login_adm</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
+        <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">allow_blank</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">allow_null</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">trim_whitespace</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">nome_adm</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
+        <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">allow_blank</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">allow_null</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">trim_whitespace</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span>
+
+<div class="viewcode-block" id="TokenSGPRequestSerializer.validate">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.TokenSGPRequestSerializer.validate">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attrs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Valida os dados administrativos recebidos do gateway.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            attrs: Campos previamente validados pelo serializer.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Dados validados para emissão do JWT legado do SGP.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            serializers.ValidationError: Se houver login administrativo</span>
+<span class="sd">                sem o respectivo nome resolvido pelo gateway.</span>
+<span class="sd">        """</span>
+        <span class="n">login_adm</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"login_adm"</span><span class="p">)</span>
+        <span class="n">nome_adm</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"nome_adm"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">login_adm</span><span class="p">:</span>
+            <span class="n">attrs</span><span class="p">[</span><span class="s2">"login_adm"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="n">attrs</span><span class="p">[</span><span class="s2">"nome_adm"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">elif</span> <span class="n">nome_adm</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">(</span>
+                <span class="p">{</span><span class="s2">"nome_adm"</span><span class="p">:</span> <span class="s2">"Nome do administrador não resolvido."</span><span class="p">}</span>
+            <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">attrs</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="TokenSGPResponseSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.TokenSGPResponseSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TokenSGPResponseSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Representa o pacote de dados de acesso legado do SGP."""</span>
+
+    <span class="n">token</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">()</span>
+    <span class="n">dataExpiracaoToken</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">DateTimeField</span><span class="p">(</span><span class="n">default_timezone</span><span class="o">=</span><span class="n">UTC</span><span class="p">)</span>
+    <span class="n">permissoes</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ListField</span><span class="p">(</span><span class="n">child</span><span class="o">=</span><span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">())</span></div>
+
+
+
+<div class="viewcode-block" id="ListaCodigosPermissaoSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.ListaCodigosPermissaoSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ListaCodigosPermissaoSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">ListSerializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Valida a unicidade dos códigos na carga completa do catálogo."""</span>
+
+<div class="viewcode-block" id="ListaCodigosPermissaoSerializer.validate">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.ListaCodigosPermissaoSerializer.validate">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">codigos</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Rejeita códigos repetidos antes da persistência.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            codigos: Registros validados do catálogo recebido.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Catálogo com códigos únicos.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            serializers.ValidationError: Se houver códigos repetidos.</span>
+<span class="sd">        """</span>
+        <span class="n">ids</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span><span class="p">[</span><span class="s2">"codigo"</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">codigos</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">ids</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">(</span><span class="s2">"Código duplicado no lote."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">codigos</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="CodigoPermissaoSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.CodigoPermissaoSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CodigoPermissaoSGPSerializer</span><span class="p">(</span><span class="n">AcessoModuloSerializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Representa um código legado e seu par de módulo e ação."""</span>
+
+    <span class="n">modulo_id</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">allow_null</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">codigo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">min_value</span><span class="o">=-</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">31</span><span class="p">),</span> <span class="n">max_value</span><span class="o">=</span><span class="mi">2</span><span class="o">**</span><span class="mi">31</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+<div class="viewcode-block" id="CodigoPermissaoSGPSerializer.Meta">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.CodigoPermissaoSGPSerializer.Meta">[documentos]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
+        <span class="n">list_serializer_class</span> <span class="o">=</span> <span class="n">ListaCodigosPermissaoSerializer</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="CodigoPermissaoConsultaSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.CodigoPermissaoConsultaSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CodigoPermissaoConsultaSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">ModelSerializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Expõe os códigos cadastrados e seus identificadores locais."""</span>
+
+<div class="viewcode-block" id="CodigoPermissaoConsultaSGPSerializer.Meta">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.CodigoPermissaoConsultaSGPSerializer.Meta">[documentos]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">CodigoPermissaoSGP</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"sistema_id"</span><span class="p">,</span> <span class="s2">"codigo"</span><span class="p">,</span> <span class="s2">"modulo_id"</span><span class="p">,</span> <span class="s2">"acao"</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="FiltroCodigoPermissaoSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.FiltroCodigoPermissaoSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FiltroCodigoPermissaoSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Valida filtros de igualdade para a consulta de códigos."""</span>
+
+    <span class="n">sistema_id</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">codigo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">modulo_id</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">acao</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ChoiceField</span><span class="p">(</span><span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="GrupoSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GrupoSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GrupoSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">ModelSerializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Expõe os campos de grupo preservados da origem."""</span>
+
+<div class="viewcode-block" id="GrupoSGPSerializer.Meta">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GrupoSGPSerializer.Meta">[documentos]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">GrupoSGP</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"id"</span><span class="p">,</span>
+            <span class="s2">"guid_perfil"</span><span class="p">,</span>
+            <span class="s2">"nome"</span><span class="p">,</span>
+            <span class="s2">"abrangencia_codigo"</span><span class="p">,</span>
+            <span class="s2">"perfil_manual"</span><span class="p">,</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="GrupoCargoSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GrupoCargoSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GrupoCargoSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">ModelSerializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Expõe a associação de grupo com cargo."""</span>
+
+<div class="viewcode-block" id="GrupoCargoSGPSerializer.Meta">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GrupoCargoSGPSerializer.Meta">[documentos]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">GrupoCargoSGP</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"grupo"</span><span class="p">,</span> <span class="s2">"cargo_codigo"</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="GrupoFuncaoAtividadeSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GrupoFuncaoAtividadeSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GrupoFuncaoAtividadeSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">ModelSerializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Expõe a função de atividade, inclusive quando nula."""</span>
+
+<div class="viewcode-block" id="GrupoFuncaoAtividadeSGPSerializer.Meta">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GrupoFuncaoAtividadeSGPSerializer.Meta">[documentos]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">GrupoFuncaoAtividadeSGP</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"grupo"</span><span class="p">,</span> <span class="s2">"funcao_atividade_codigo"</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="GrupoFuncaoExternaSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GrupoFuncaoExternaSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GrupoFuncaoExternaSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">ModelSerializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Expõe a associação de grupo com função externa."""</span>
+
+<div class="viewcode-block" id="GrupoFuncaoExternaSGPSerializer.Meta">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GrupoFuncaoExternaSGPSerializer.Meta">[documentos]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">GrupoFuncaoExternaSGP</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"grupo"</span><span class="p">,</span> <span class="s2">"funcao_externa_codigo"</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="PermissaoGrupoSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.PermissaoGrupoSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PermissaoGrupoSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">ModelSerializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Expõe a associação pelo ID interno do código de permissão."""</span>
+
+<div class="viewcode-block" id="PermissaoGrupoSGPSerializer.Meta">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.PermissaoGrupoSGPSerializer.Meta">[documentos]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">PermissaoGrupoSGP</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"grupo"</span><span class="p">,</span> <span class="s2">"permissao"</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="FiltroGrupoSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.FiltroGrupoSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FiltroGrupoSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Valida filtros de igualdade do catálogo de grupos."""</span>
+
+    <span class="nb">id</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">guid_perfil</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">UUIDField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">abrangencia_codigo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">perfil_manual</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">BooleanField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="FiltroGrupoCargoSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.FiltroGrupoCargoSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FiltroGrupoCargoSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Valida os filtros de cargo por grupo."""</span>
+
+    <span class="n">grupo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">cargo_codigo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="FiltroGrupoFuncaoAtividadeSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.FiltroGrupoFuncaoAtividadeSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FiltroGrupoFuncaoAtividadeSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Valida os filtros de função de atividade por grupo."""</span>
+
+    <span class="n">grupo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">funcao_atividade_codigo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="FiltroGrupoFuncaoExternaSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.FiltroGrupoFuncaoExternaSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FiltroGrupoFuncaoExternaSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Valida os filtros de função externa por grupo."""</span>
+
+    <span class="n">grupo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">funcao_externa_codigo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="FiltroPermissaoGrupoSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.FiltroPermissaoGrupoSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FiltroPermissaoGrupoSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Valida os filtros pelos IDs locais de grupo e permissão."""</span>
+
+    <span class="n">grupo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">permissao</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="GrupoEntradaSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GrupoEntradaSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GrupoEntradaSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Recebe o grupo com identificador estável em APOIO."""</span>
+
+    <span class="nb">id</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">min_value</span><span class="o">=-</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">63</span><span class="p">),</span> <span class="n">max_value</span><span class="o">=</span><span class="mi">2</span><span class="o">**</span><span class="mi">63</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">guid_perfil</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">UUIDField</span><span class="p">()</span>
+    <span class="n">nome</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">max_length</span><span class="o">=</span><span class="mi">255</span><span class="p">,</span> <span class="n">trim_whitespace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">abrangencia_codigo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">()</span>
+    <span class="n">perfil_manual</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">BooleanField</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="GrupoCargoEntradaSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GrupoCargoEntradaSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GrupoCargoEntradaSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Recebe a chave natural de cargo por grupo."""</span>
+
+    <span class="n">grupo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">()</span>
+    <span class="n">cargo_codigo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="GrupoFuncaoAtividadeEntradaSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GrupoFuncaoAtividadeEntradaSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GrupoFuncaoAtividadeEntradaSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Recebe função de atividade sem consultar grupos já persistidos."""</span>
+
+    <span class="nb">id</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">min_value</span><span class="o">=-</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">63</span><span class="p">),</span> <span class="n">max_value</span><span class="o">=</span><span class="mi">2</span><span class="o">**</span><span class="mi">63</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">grupo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">()</span>
+    <span class="n">funcao_atividade_codigo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span><span class="n">allow_null</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="GrupoFuncaoExternaEntradaSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GrupoFuncaoExternaEntradaSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GrupoFuncaoExternaEntradaSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Recebe a chave natural de função externa por grupo."""</span>
+
+    <span class="n">grupo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">()</span>
+    <span class="n">funcao_externa_codigo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="PermissaoGrupoEntradaSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.PermissaoGrupoEntradaSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PermissaoGrupoEntradaSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Resolve o código de APOIO para o ID local somente na gravação."""</span>
+
+    <span class="n">grupo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">()</span>
+    <span class="n">permissao_codigo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="validar_mapeamentos_sgp">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.validar_mapeamentos_sgp">[documentos]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">validar_mapeamentos_sgp</span><span class="p">(</span><span class="n">attrs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Rejeita chaves duplicadas e referências ausentes do snapshot.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        attrs: Conjuntos validados de registros da origem.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Snapshot íntegro para aplicação transacional.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        serializers.ValidationError: Em duplicatas ou grupo ausente.</span>
+<span class="sd">    """</span>
+    <span class="n">chaves</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"grupos"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"id"</span><span class="p">,),</span>
+        <span class="s2">"cargos"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"grupo"</span><span class="p">,</span> <span class="s2">"cargo_codigo"</span><span class="p">),</span>
+        <span class="s2">"funcoes_atividade"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"id"</span><span class="p">,),</span>
+        <span class="s2">"funcoes_externas"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"grupo"</span><span class="p">,</span> <span class="s2">"funcao_externa_codigo"</span><span class="p">),</span>
+        <span class="s2">"permissoes"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"grupo"</span><span class="p">,</span> <span class="s2">"permissao_codigo"</span><span class="p">),</span>
+    <span class="p">}</span>
+    <span class="n">grupos</span> <span class="o">=</span> <span class="p">{</span><span class="n">grupo</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="k">for</span> <span class="n">grupo</span> <span class="ow">in</span> <span class="n">attrs</span><span class="p">[</span><span class="s2">"grupos"</span><span class="p">]}</span>
+    <span class="k">for</span> <span class="n">secao</span><span class="p">,</span> <span class="n">campos</span> <span class="ow">in</span> <span class="n">chaves</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">valores</span> <span class="o">=</span> <span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">campos</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">attrs</span><span class="p">[</span><span class="n">secao</span><span class="p">]]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">valores</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">valores</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">(</span>
+                <span class="p">{</span><span class="n">secao</span><span class="p">:</span> <span class="s2">"Chave duplicada no snapshot."</span><span class="p">}</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">secao</span> <span class="o">!=</span> <span class="s2">"grupos"</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="n">item</span><span class="p">[</span><span class="s2">"grupo"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">grupos</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">attrs</span><span class="p">[</span><span class="n">secao</span><span class="p">]</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">(</span>
+                <span class="p">{</span><span class="n">secao</span><span class="p">:</span> <span class="s2">"Grupo ausente do snapshot."</span><span class="p">}</span>
+            <span class="p">)</span>
+    <span class="k">return</span> <span class="n">attrs</span></div>
+
+
+
+<span class="n">SECOES_AUTORIZACAO_SGP</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"grupos_sgp"</span><span class="p">:</span> <span class="s2">"grupos"</span><span class="p">,</span>
+    <span class="s2">"grupos_cargos_sgp"</span><span class="p">:</span> <span class="s2">"cargos"</span><span class="p">,</span>
+    <span class="s2">"grupos_funcoes_atividade_sgp"</span><span class="p">:</span> <span class="s2">"funcoes_atividade"</span><span class="p">,</span>
+    <span class="s2">"grupos_funcoes_externas_sgp"</span><span class="p">:</span> <span class="s2">"funcoes_externas"</span><span class="p">,</span>
+    <span class="s2">"grupos_permissoes_sgp"</span><span class="p">:</span> <span class="s2">"permissoes"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="PushBatchAutorizacaoSGPSerializer">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.PushBatchAutorizacaoSGPSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PushBatchAutorizacaoSGPSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Valida o lote de autorização sem atributos de usuários."""</span>
+
+    <span class="n">id_execucao</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">UUIDField</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">allow_null</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">codigos_permissoes_sgp</span> <span class="o">=</span> <span class="n">CodigoPermissaoSGPSerializer</span><span class="p">(</span>
+        <span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span>
+    <span class="p">)</span>
+    <span class="n">grupos_sgp</span> <span class="o">=</span> <span class="n">GrupoEntradaSGPSerializer</span><span class="p">(</span><span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">grupos_cargos_sgp</span> <span class="o">=</span> <span class="n">GrupoCargoEntradaSGPSerializer</span><span class="p">(</span>
+        <span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span>
+    <span class="p">)</span>
+    <span class="n">grupos_funcoes_atividade_sgp</span> <span class="o">=</span> <span class="n">GrupoFuncaoAtividadeEntradaSGPSerializer</span><span class="p">(</span>
+        <span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span>
+    <span class="p">)</span>
+    <span class="n">grupos_funcoes_externas_sgp</span> <span class="o">=</span> <span class="n">GrupoFuncaoExternaEntradaSGPSerializer</span><span class="p">(</span>
+        <span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span>
+    <span class="p">)</span>
+    <span class="n">grupos_permissoes_sgp</span> <span class="o">=</span> <span class="n">PermissaoGrupoEntradaSGPSerializer</span><span class="p">(</span>
+        <span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span>
+    <span class="p">)</span>
+    <span class="n">parametros_sgp</span> <span class="o">=</span> <span class="n">ParametroEntradaSGPSerializer</span><span class="p">(</span><span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<div class="viewcode-block" id="PushBatchAutorizacaoSGPSerializer.validate">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.PushBatchAutorizacaoSGPSerializer.validate">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attrs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Confere o grafo e os códigos antes de qualquer gravação.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            attrs: Seções do lote validadas individualmente.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Lote com referências consistentes.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            serializers.ValidationError: Se o catálogo estiver incompleto.</span>
+<span class="sd">        """</span>
+        <span class="n">indevidos</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"usuarios"</span><span class="p">,</span> <span class="s2">"sistemas_recuperacao_senha"</span><span class="p">}</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">initial_data</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">indevidos</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">(</span>
+                <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">indevidos</span><span class="p">,</span> <span class="s2">"Use etl/push-batch para este campo."</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">attrs</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">attrs</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"id_execucao"</span><span class="p">}:</span>
+            <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">(</span>
+                <span class="s2">"Informe uma tabela para sincronizar."</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"autorizacao_sgp"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">initial_data</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">(</span>
+                <span class="p">{</span><span class="s2">"autorizacao_sgp"</span><span class="p">:</span> <span class="s2">"Envie cada tabela em um campo na raiz."</span><span class="p">}</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">campo</span> <span class="ow">in</span> <span class="n">attrs</span> <span class="k">for</span> <span class="n">campo</span> <span class="ow">in</span> <span class="n">SECOES_AUTORIZACAO_SGP</span><span class="p">):</span>
+            <span class="n">obrigatorios</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">SECOES_AUTORIZACAO_SGP</span><span class="p">,</span> <span class="s2">"codigos_permissoes_sgp"</span><span class="p">)</span>
+            <span class="n">ausentes</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="n">campo</span><span class="p">:</span> <span class="s2">"Obrigatório neste snapshot."</span>
+                <span class="k">for</span> <span class="n">campo</span> <span class="ow">in</span> <span class="n">obrigatorios</span>
+                <span class="k">if</span> <span class="n">campo</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">attrs</span>
+            <span class="p">}</span>
+            <span class="k">if</span> <span class="n">ausentes</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">(</span><span class="n">ausentes</span><span class="p">)</span>
+            <span class="n">autorizacao</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="n">secao</span><span class="p">:</span> <span class="n">attrs</span><span class="p">[</span><span class="n">campo</span><span class="p">]</span>
+                <span class="k">for</span> <span class="n">campo</span><span class="p">,</span> <span class="n">secao</span> <span class="ow">in</span> <span class="n">SECOES_AUTORIZACAO_SGP</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">}</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">validar_mapeamentos_sgp</span><span class="p">(</span><span class="n">autorizacao</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span> <span class="k">as</span> <span class="n">erro</span><span class="p">:</span>
+                <span class="n">detalhes</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">erro</span><span class="o">.</span><span class="n">detail</span><span class="p">)</span>
+                <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">(</span>
+                    <span class="p">{</span>
+                        <span class="n">campo</span><span class="p">:</span> <span class="n">detalhes</span><span class="p">[</span><span class="n">secao</span><span class="p">]</span>
+                        <span class="k">for</span> <span class="n">campo</span><span class="p">,</span> <span class="n">secao</span> <span class="ow">in</span> <span class="n">SECOES_AUTORIZACAO_SGP</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                        <span class="k">if</span> <span class="n">secao</span> <span class="ow">in</span> <span class="n">detalhes</span>
+                    <span class="p">}</span>
+                <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">erro</span>
+            <span class="n">codigos</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="n">item</span><span class="p">[</span><span class="s2">"codigo"</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">attrs</span><span class="p">[</span><span class="s2">"codigos_permissoes_sgp"</span><span class="p">]</span>
+            <span class="p">}</span>
+            <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
+                <span class="n">item</span><span class="p">[</span><span class="s2">"permissao_codigo"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">codigos</span>
+                <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">attrs</span><span class="p">[</span><span class="s2">"grupos_permissoes_sgp"</span><span class="p">]</span>
+            <span class="p">):</span>
+                <span class="k">raise</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">(</span>
+                    <span class="p">{</span><span class="s2">"grupos_permissoes_sgp"</span><span class="p">:</span> <span class="s2">"Código de permissão ausente."</span><span class="p">}</span>
+                <span class="p">)</span>
+        <span class="k">return</span> <span class="n">attrs</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Direitos autorais .</p>
+  </div>
+
+  Compilado com <a href="https://www.sphinx-doc.org/">Sphinx</a> usando um
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    fornecido por <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

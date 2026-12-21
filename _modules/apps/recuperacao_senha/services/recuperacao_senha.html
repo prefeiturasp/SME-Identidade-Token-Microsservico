@@ -1,0 +1,478 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="pt-BR" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apps.recuperacao_senha.services.recuperacao_senha &mdash; SME-Identidade-Token-Microsservico</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=c0c8e3fa"></script>
+      <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../../_static/translations.js?v=71a39b36"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Índice" href="../../../../genindex.html" />
+    <link rel="search" title="Buscar" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            SME-Identidade-Token-Microsservico
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Pesquisar documentos" aria-label="Pesquisar documentos" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navegação">
+              <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/visao_geral.html">Visão Geral</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/fluxo_token_enriquecido.html">Fluxo do Token JWT Enriquecido</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Referência de código</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu de navegação móvel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">SME-Identidade-Token-Microsservico</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Navegação da página">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Código do módulo</a></li>
+      <li class="breadcrumb-item active">apps.recuperacao_senha.services.recuperacao_senha</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Código-fonte para apps.recuperacao_senha.services.recuperacao_senha</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Regras de recuperação por UUID independentes do provedor de identidade."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">timedelta</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">UUID</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.conf</span><span class="w"> </span><span class="kn">import</span> <span class="n">settings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.core.mail</span><span class="w"> </span><span class="kn">import</span> <span class="n">send_mail</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">transaction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.template.loader</span><span class="w"> </span><span class="kn">import</span> <span class="n">render_to_string</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">timezone</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.recuperacao_senha.dtos</span><span class="w"> </span><span class="kn">import</span> <span class="n">UsuarioIdentidade</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.recuperacao_senha.models</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">OperacaoAlteracaoSenha</span><span class="p">,</span>
+    <span class="n">RecuperacaoSenha</span><span class="p">,</span>
+    <span class="n">SistemaRecuperacaoSenha</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">TOKEN_INVALIDO</span> <span class="o">=</span> <span class="s2">"Token inválido ou expirado."</span>
+<span class="n">SENHA_INVALIDA</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Senha fora do padrão. A senha deve conter entre 8 e 12 "</span>
+    <span class="s2">"caracteres sem espaços."</span>
+<span class="p">)</span>
+<span class="n">USUARIO_INVALIDO</span> <span class="o">=</span> <span class="s2">"Usuário ou senha incorretos."</span>
+<span class="n">SEM_EMAIL</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Você não tem um e-mail cadastrado para recuperar sua senha. "</span>
+    <span class="s2">"Para restabelecer o seu acesso, procure o Diretor da sua UE ou "</span>
+    <span class="s2">"Administrador do SGP da sua unidade."</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="RecuperacaoSenhaError">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.services.recuperacao_senha.RecuperacaoSenhaError">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RecuperacaoSenhaError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Erro de negócio com mensagem e status do contrato legado."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mensagem</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">status</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">400</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">mensagem</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="n">status</span></div>
+
+
+
+<div class="viewcode-block" id="hash_token">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.services.recuperacao_senha.hash_token">[documentos]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">hash_token</span><span class="p">(</span><span class="n">token</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Normaliza o UUID antes de calcular seu hash, sem armazenar o segredo."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">valor</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">UUID</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">token</span><span class="p">)))</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">valor</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="solicitar">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.services.recuperacao_senha.solicitar">[documentos]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">solicitar</span><span class="p">(</span>
+    <span class="n">login</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">sistema</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">contexto</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">conta</span><span class="p">:</span> <span class="n">UsuarioIdentidade</span> <span class="o">|</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Substitui a solicitação anterior e envia um link com validade de 6h."""</span>
+    <span class="n">configuracao</span> <span class="o">=</span> <span class="n">SistemaRecuperacaoSenha</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+        <span class="n">codigo_sistema</span><span class="o">=</span><span class="n">sistema</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">configuracao</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span>
+            <span class="s2">"O sistema informado não foi identificado na base de "</span>
+            <span class="s2">"integração do EOL"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">conta</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="s2">"Usuário ou RF não encontrado"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">conta</span><span class="o">.</span><span class="n">login</span><span class="o">.</span><span class="n">casefold</span><span class="p">()</span> <span class="o">!=</span> <span class="n">login</span><span class="o">.</span><span class="n">casefold</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="n">USUARIO_INVALIDO</span><span class="p">,</span> <span class="mi">401</span><span class="p">)</span>
+    <span class="n">email</span> <span class="o">=</span> <span class="n">conta</span><span class="o">.</span><span class="n">email</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">email</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span>
+        <span class="sa">r</span><span class="s2">"[a-z0-9!#$%&amp;'*+/=?^_`{|}~-]+"</span>
+        <span class="sa">r</span><span class="s2">"(?:\.[a-z0-9!#$%&amp;'*+/=?^_`{|}~-]+)*@"</span>
+        <span class="sa">r</span><span class="s2">"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+"</span>
+        <span class="sa">r</span><span class="s2">"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"</span><span class="p">,</span>
+        <span class="n">email</span><span class="p">,</span>
+        <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="n">SEM_EMAIL</span><span class="p">)</span>
+
+    <span class="n">token</span> <span class="o">=</span> <span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">transaction</span><span class="o">.</span><span class="n">atomic</span><span class="p">():</span>
+        <span class="n">registro</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">RecuperacaoSenha</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">get_or_create</span><span class="p">(</span>
+            <span class="n">realm</span><span class="o">=</span><span class="n">contexto</span><span class="p">,</span>
+            <span class="n">usuario_id</span><span class="o">=</span><span class="n">conta</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+            <span class="n">defaults</span><span class="o">=</span><span class="p">{</span><span class="s2">"login"</span><span class="p">:</span> <span class="n">login</span><span class="p">},</span>
+        <span class="p">)</span>
+        <span class="n">registro</span> <span class="o">=</span> <span class="n">RecuperacaoSenha</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">select_for_update</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="n">pk</span><span class="o">=</span><span class="n">registro</span><span class="o">.</span><span class="n">pk</span>
+        <span class="p">)</span>
+        <span class="n">registro</span><span class="o">.</span><span class="n">login</span> <span class="o">=</span> <span class="n">login</span>
+        <span class="n">registro</span><span class="o">.</span><span class="n">token_hash</span> <span class="o">=</span> <span class="n">hash_token</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+        <span class="n">registro</span><span class="o">.</span><span class="n">expira_em</span> <span class="o">=</span> <span class="n">timezone</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+        <span class="n">registro</span><span class="o">.</span><span class="n">operacao_id</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">registro</span><span class="o">.</span><span class="n">save</span><span class="p">()</span>
+        <span class="n">link</span> <span class="o">=</span> <span class="n">configuracao</span><span class="o">.</span><span class="n">pagina_recuperacao_senha</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+        <span class="n">nome</span> <span class="o">=</span> <span class="n">conta</span><span class="o">.</span><span class="n">nome</span>
+        <span class="n">enviados</span> <span class="o">=</span> <span class="n">send_mail</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Recuperação de senha do(a) </span><span class="si">{</span><span class="n">configuracao</span><span class="o">.</span><span class="n">nome_sistema</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"Olá, </span><span class="si">{</span><span class="n">nome</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">Você acionou a opção Esqueci minha senha.</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="sa">f</span><span class="s2">"O seu login de acesso continua o mesmo: </span><span class="si">{</span><span class="n">login</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="sa">f</span><span class="s2">"O link é válido por apenas 6 horas: </span><span class="si">{</span><span class="n">link</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="n">settings</span><span class="o">.</span><span class="n">DEFAULT_FROM_EMAIL</span><span class="p">,</span>
+            <span class="p">[</span><span class="n">email</span><span class="p">],</span>
+            <span class="n">fail_silently</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">html_message</span><span class="o">=</span><span class="n">render_to_string</span><span class="p">(</span>
+                <span class="s2">"eol_autenticacao/emails/recuperacao_senha.html"</span><span class="p">,</span>
+                <span class="p">{</span><span class="s2">"nome"</span><span class="p">:</span> <span class="n">nome</span><span class="p">,</span> <span class="s2">"login"</span><span class="p">:</span> <span class="n">login</span><span class="p">,</span> <span class="s2">"link"</span><span class="p">:</span> <span class="n">link</span><span class="p">},</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">enviados</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span>
+                <span class="s2">"Não foi possível enviar o e-mail de recuperação."</span><span class="p">,</span> <span class="mi">502</span>
+            <span class="p">)</span>
+    <span class="k">return</span> <span class="n">email</span></div>
+
+
+
+<div class="viewcode-block" id="validar">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.services.recuperacao_senha.validar">[documentos]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">validar</span><span class="p">(</span><span class="n">token</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">contexto</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Tokens inexistentes, expirados ou consumidos retornam falso."""</span>
+    <span class="n">valor</span> <span class="o">=</span> <span class="n">hash_token</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">valor</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="n">RecuperacaoSenha</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+        <span class="n">realm</span><span class="o">=</span><span class="n">contexto</span><span class="p">,</span>
+        <span class="n">token_hash</span><span class="o">=</span><span class="n">valor</span><span class="p">,</span>
+        <span class="n">expira_em__gt</span><span class="o">=</span><span class="n">timezone</span><span class="o">.</span><span class="n">now</span><span class="p">(),</span>
+        <span class="n">operacao_id__isnull</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="validar_senha">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.services.recuperacao_senha.validar_senha">[documentos]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">validar_senha</span><span class="p">(</span><span class="n">senha</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">conta</span><span class="p">:</span> <span class="n">UsuarioIdentidade</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Aplica tamanho, composição e senhas padrão definidos no legado."""</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">senha</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="mi">8</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">senha</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">12</span>
+        <span class="ow">or</span> <span class="s2">" "</span> <span class="ow">in</span> <span class="n">senha</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[A-Z]"</span><span class="p">,</span> <span class="n">senha</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[a-z]"</span><span class="p">,</span> <span class="n">senha</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[0-9!@#$\-%&amp;/</span><span class="se">\\</span><span class="s2">\[\]|*()_=+]"</span><span class="p">,</span> <span class="n">senha</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="n">SENHA_INVALIDA</span><span class="p">,</span> <span class="mi">401</span><span class="p">)</span>
+    <span class="n">identificador</span> <span class="o">=</span> <span class="n">conta</span><span class="o">.</span><span class="n">rf</span> <span class="ow">or</span> <span class="n">conta</span><span class="o">.</span><span class="n">cpf</span> <span class="ow">or</span> <span class="n">conta</span><span class="o">.</span><span class="n">login</span>
+    <span class="n">sufixo</span> <span class="o">=</span> <span class="n">identificador</span><span class="p">[</span><span class="o">-</span><span class="mi">4</span><span class="p">:]</span>
+    <span class="n">padroes</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">sufixo</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"sgp</span><span class="si">{</span><span class="n">sufixo</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"sgp@</span><span class="si">{</span><span class="n">sufixo</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"sgp#</span><span class="si">{</span><span class="n">sufixo</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"plateia@</span><span class="si">{</span><span class="n">sufixo</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"plateia#</span><span class="si">{</span><span class="n">sufixo</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="k">if</span> <span class="n">senha</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">padroes</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span>
+            <span class="s2">"A nova senha não pode ser uma senha padrão"</span><span class="p">,</span> <span class="mi">401</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_registro_valido</span><span class="p">(</span>
+    <span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">contexto</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">bloquear</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RecuperacaoSenha</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Localiza uma solicitação disponível, com bloqueio quando solicitado."""</span>
+    <span class="n">valor</span> <span class="o">=</span> <span class="n">hash_token</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">valor</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="n">TOKEN_INVALIDO</span><span class="p">,</span> <span class="mi">401</span><span class="p">)</span>
+    <span class="n">registros</span> <span class="o">=</span> <span class="n">RecuperacaoSenha</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">bloquear</span><span class="p">:</span>
+        <span class="n">registros</span> <span class="o">=</span> <span class="n">registros</span><span class="o">.</span><span class="n">select_for_update</span><span class="p">()</span>
+    <span class="n">registro</span> <span class="o">=</span> <span class="n">registros</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">realm</span><span class="o">=</span><span class="n">contexto</span><span class="p">,</span> <span class="n">token_hash</span><span class="o">=</span><span class="n">valor</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">registro</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">registro</span><span class="o">.</span><span class="n">operacao_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="n">USUARIO_INVALIDO</span><span class="p">,</span> <span class="mi">401</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">registro</span><span class="o">.</span><span class="n">expira_em</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">registro</span><span class="o">.</span><span class="n">expira_em</span> <span class="o">&lt;=</span> <span class="n">timezone</span><span class="o">.</span><span class="n">now</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="n">TOKEN_INVALIDO</span><span class="p">,</span> <span class="mi">401</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">registro</span>
+
+
+<div class="viewcode-block" id="consultar_alteracao">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.services.recuperacao_senha.consultar_alteracao">[documentos]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">consultar_alteracao</span><span class="p">(</span><span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">contexto</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Retorna a conta vinculada ao token para consulta pelo Gateway."""</span>
+    <span class="n">registro</span> <span class="o">=</span> <span class="n">_registro_valido</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">contexto</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"usuario_id"</span><span class="p">:</span> <span class="n">registro</span><span class="o">.</span><span class="n">usuario_id</span><span class="p">,</span> <span class="s2">"login"</span><span class="p">:</span> <span class="n">registro</span><span class="o">.</span><span class="n">login</span><span class="p">}</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dados_operacao</span><span class="p">(</span><span class="n">operacao</span><span class="p">:</span> <span class="n">OperacaoAlteracaoSenha</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Retorna os dados internos da reserva sem expor o código original."""</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"operacao_id"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">operacao</span><span class="o">.</span><span class="n">id</span><span class="p">),</span>
+        <span class="s2">"usuario_id"</span><span class="p">:</span> <span class="n">operacao</span><span class="o">.</span><span class="n">recuperacao</span><span class="o">.</span><span class="n">usuario_id</span><span class="p">,</span>
+        <span class="s2">"login"</span><span class="p">:</span> <span class="n">operacao</span><span class="o">.</span><span class="n">login</span><span class="p">,</span>
+    <span class="p">}</span>
+
+
+<div class="viewcode-block" id="reservar_alteracao">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.services.recuperacao_senha.reservar_alteracao">[documentos]</a>
+<span class="nd">@transaction</span><span class="o">.</span><span class="n">atomic</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">reservar_alteracao</span><span class="p">(</span>
+    <span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">contexto</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">senha</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">conta</span><span class="p">:</span> <span class="n">UsuarioIdentidade</span><span class="p">,</span>
+    <span class="n">operacao_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Valida as regras e reserva o uso único antes da chamada externa.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        token: UUID recebido no link de recuperação.</span>
+<span class="sd">        contexto: Contexto de identidade fornecido pelo Gateway.</span>
+<span class="sd">        senha: Nova senha, utilizada somente para validação em memória.</span>
+<span class="sd">        conta: Dados atuais consultados pelo Gateway.</span>
+<span class="sd">        operacao_id: Identificador idempotente gerado pelo Gateway.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Identificador da reserva, conta autorizada e login.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        RecuperacaoSenhaError: Se a solicitação ou a senha forem inválidas.</span>
+<span class="sd">    """</span>
+    <span class="n">anterior</span> <span class="o">=</span> <span class="n">OperacaoAlteracaoSenha</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pk</span><span class="o">=</span><span class="n">operacao_id</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">anterior</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">anterior</span><span class="o">.</span><span class="n">estado</span> <span class="o">==</span> <span class="n">OperacaoAlteracaoSenha</span><span class="o">.</span><span class="n">Estado</span><span class="o">.</span><span class="n">RESERVADA</span>
+            <span class="ow">and</span> <span class="n">anterior</span><span class="o">.</span><span class="n">token_hash</span> <span class="o">==</span> <span class="n">hash_token</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">anterior</span><span class="o">.</span><span class="n">recuperacao</span><span class="o">.</span><span class="n">realm</span> <span class="o">==</span> <span class="n">contexto</span>
+            <span class="ow">and</span> <span class="n">anterior</span><span class="o">.</span><span class="n">recuperacao</span><span class="o">.</span><span class="n">usuario_id</span> <span class="o">==</span> <span class="n">conta</span><span class="o">.</span><span class="n">id</span>
+            <span class="ow">and</span> <span class="n">anterior</span><span class="o">.</span><span class="n">recuperacao</span><span class="o">.</span><span class="n">operacao_id</span> <span class="o">==</span> <span class="n">operacao_id</span>
+            <span class="ow">and</span> <span class="n">anterior</span><span class="o">.</span><span class="n">recuperacao</span><span class="o">.</span><span class="n">expira_em</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">and</span> <span class="n">anterior</span><span class="o">.</span><span class="n">recuperacao</span><span class="o">.</span><span class="n">expira_em</span> <span class="o">&gt;</span> <span class="n">timezone</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+        <span class="p">):</span>
+            <span class="k">return</span> <span class="n">_dados_operacao</span><span class="p">(</span><span class="n">anterior</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span>
+            <span class="s2">"Operação já utilizada ou substituída."</span><span class="p">,</span> <span class="mi">409</span>
+        <span class="p">)</span>
+    <span class="n">registro</span> <span class="o">=</span> <span class="n">_registro_valido</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">contexto</span><span class="p">,</span> <span class="n">bloquear</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">conta</span><span class="o">.</span><span class="n">id</span> <span class="o">!=</span> <span class="n">registro</span><span class="o">.</span><span class="n">usuario_id</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">conta</span><span class="o">.</span><span class="n">ativo</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="n">USUARIO_INVALIDO</span><span class="p">,</span> <span class="mi">401</span><span class="p">)</span>
+    <span class="n">validar_senha</span><span class="p">(</span><span class="n">senha</span><span class="p">,</span> <span class="n">conta</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">registro</span><span class="o">.</span><span class="n">token_hash</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="n">operacao</span> <span class="o">=</span> <span class="n">OperacaoAlteracaoSenha</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="nb">id</span><span class="o">=</span><span class="n">operacao_id</span><span class="p">,</span>
+        <span class="n">recuperacao</span><span class="o">=</span><span class="n">registro</span><span class="p">,</span>
+        <span class="n">token_hash</span><span class="o">=</span><span class="n">registro</span><span class="o">.</span><span class="n">token_hash</span><span class="p">,</span>
+        <span class="n">login</span><span class="o">=</span><span class="n">registro</span><span class="o">.</span><span class="n">login</span><span class="p">,</span>
+        <span class="n">estado</span><span class="o">=</span><span class="n">OperacaoAlteracaoSenha</span><span class="o">.</span><span class="n">Estado</span><span class="o">.</span><span class="n">RESERVADA</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">registro</span><span class="o">.</span><span class="n">operacao_id</span> <span class="o">=</span> <span class="n">operacao_id</span>
+    <span class="n">registro</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">update_fields</span><span class="o">=</span><span class="p">[</span><span class="s2">"operacao_id"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">_dados_operacao</span><span class="p">(</span><span class="n">operacao</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_registrar_resultado</span><span class="p">(</span>
+    <span class="n">operacao</span><span class="p">:</span> <span class="n">OperacaoAlteracaoSenha</span><span class="p">,</span> <span class="n">resultado</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">motivo</span><span class="p">:</span> <span class="nb">str</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Registra o resultado com a operação bloqueada pela transação chamadora.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        operacao: Reserva obtida com bloqueio de linha.</span>
+<span class="sd">        resultado: Estado final informado pelo Gateway.</span>
+<span class="sd">        motivo: Motivo normalizado de uma rejeição.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        RecuperacaoSenhaError: Se a confirmação conflitar com a anterior.</span>
+<span class="sd">    """</span>
+    <span class="n">estados</span> <span class="o">=</span> <span class="n">OperacaoAlteracaoSenha</span><span class="o">.</span><span class="n">Estado</span>
+    <span class="k">if</span> <span class="n">operacao</span><span class="o">.</span><span class="n">estado</span> <span class="o">!=</span> <span class="n">estados</span><span class="o">.</span><span class="n">RESERVADA</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">operacao</span><span class="o">.</span><span class="n">estado</span> <span class="o">!=</span> <span class="n">resultado</span> <span class="ow">or</span> <span class="n">operacao</span><span class="o">.</span><span class="n">motivo</span> <span class="o">!=</span> <span class="n">motivo</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="s2">"Operação já finalizada."</span><span class="p">,</span> <span class="mi">409</span><span class="p">)</span>
+        <span class="k">return</span>
+    <span class="n">operacao</span><span class="o">.</span><span class="n">estado</span> <span class="o">=</span> <span class="n">resultado</span>
+    <span class="n">operacao</span><span class="o">.</span><span class="n">motivo</span> <span class="o">=</span> <span class="n">motivo</span>
+    <span class="n">operacao</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">update_fields</span><span class="o">=</span><span class="p">[</span><span class="s2">"estado"</span><span class="p">,</span> <span class="s2">"motivo"</span><span class="p">])</span>
+    <span class="n">campos</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">if</span> <span class="n">resultado</span> <span class="o">==</span> <span class="n">estados</span><span class="o">.</span><span class="n">SUCESSO</span><span class="p">:</span>
+        <span class="n">campos</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"token_hash"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"expira_em"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"operacao_id"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="k">elif</span> <span class="n">resultado</span> <span class="o">==</span> <span class="n">estados</span><span class="o">.</span><span class="n">REJEITADA</span><span class="p">:</span>
+        <span class="n">campos</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"operacao_id"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">campos</span><span class="p">:</span>
+        <span class="n">RecuperacaoSenha</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+            <span class="n">pk</span><span class="o">=</span><span class="n">operacao</span><span class="o">.</span><span class="n">recuperacao_id</span><span class="p">,</span>
+            <span class="n">token_hash</span><span class="o">=</span><span class="n">operacao</span><span class="o">.</span><span class="n">token_hash</span><span class="p">,</span>
+            <span class="n">operacao_id</span><span class="o">=</span><span class="n">operacao</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="o">**</span><span class="n">campos</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_resultado_alteracao</span><span class="p">(</span><span class="n">operacao</span><span class="p">:</span> <span class="n">OperacaoAlteracaoSenha</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Retorna o login ou o erro correspondente ao resultado persistido.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        operacao: Operação cuja transação já foi concluída.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Login associado à alteração bem-sucedida.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        RecuperacaoSenhaError: Se a alteração foi rejeitada ou ficou incerta.</span>
+<span class="sd">    """</span>
+    <span class="n">estados</span> <span class="o">=</span> <span class="n">OperacaoAlteracaoSenha</span><span class="o">.</span><span class="n">Estado</span>
+    <span class="k">if</span> <span class="n">operacao</span><span class="o">.</span><span class="n">estado</span> <span class="o">==</span> <span class="n">estados</span><span class="o">.</span><span class="n">SUCESSO</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">operacao</span><span class="o">.</span><span class="n">login</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">operacao</span><span class="o">.</span><span class="n">estado</span> <span class="o">==</span> <span class="n">estados</span><span class="o">.</span><span class="n">REJEITADA</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">operacao</span><span class="o">.</span><span class="n">motivo</span> <span class="o">==</span> <span class="s2">"conta"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="n">USUARIO_INVALIDO</span><span class="p">,</span> <span class="mi">401</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">operacao</span><span class="o">.</span><span class="n">motivo</span> <span class="o">==</span> <span class="s2">"historico"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span>
+                <span class="s2">"A nova senha não pode ser uma das ultimas 5 anteriores"</span><span class="p">,</span> <span class="mi">401</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">operacao</span><span class="o">.</span><span class="n">motivo</span> <span class="o">==</span> <span class="s2">"padrao"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="n">SENHA_INVALIDA</span><span class="p">,</span> <span class="mi">401</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">operacao</span><span class="o">.</span><span class="n">motivo</span> <span class="o">==</span> <span class="s2">"politica"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span>
+                <span class="s2">"O histórico de senhas não está configurado no provedor."</span><span class="p">,</span> <span class="mi">502</span>
+            <span class="p">)</span>
+    <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span>
+        <span class="s2">"Não foi possível concluir a recuperação de senha."</span><span class="p">,</span> <span class="mi">502</span>
+    <span class="p">)</span>
+
+
+<div class="viewcode-block" id="concluir_alteracao">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.services.recuperacao_senha.concluir_alteracao">[documentos]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">concluir_alteracao</span><span class="p">(</span>
+    <span class="n">contexto</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">operacao_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">,</span> <span class="n">resultado</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">motivo</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Confirma o resultado informado pelo Gateway sem afetar novos links.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        contexto: Contexto da operação.</span>
+<span class="sd">        operacao_id: Identificador da reserva autorizada.</span>
+<span class="sd">        resultado: Sucesso, rejeição confirmada ou resultado incerto.</span>
+<span class="sd">        motivo: Motivo normalizado de uma rejeição.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Login associado à operação concluída com sucesso.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        RecuperacaoSenhaError: Se houver rejeição ou confirmação conflitante.</span>
+<span class="sd">    """</span>
+    <span class="n">estados</span> <span class="o">=</span> <span class="n">OperacaoAlteracaoSenha</span><span class="o">.</span><span class="n">Estado</span>
+    <span class="k">if</span> <span class="n">resultado</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="n">estados</span><span class="o">.</span><span class="n">SUCESSO</span><span class="p">,</span> <span class="n">estados</span><span class="o">.</span><span class="n">REJEITADA</span><span class="p">,</span> <span class="n">estados</span><span class="o">.</span><span class="n">INCERTA</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="s2">"Resultado de operação inválido."</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">transaction</span><span class="o">.</span><span class="n">atomic</span><span class="p">():</span>
+        <span class="n">operacao</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">OperacaoAlteracaoSenha</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">select_for_update</span><span class="p">()</span>
+            <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pk</span><span class="o">=</span><span class="n">operacao_id</span><span class="p">,</span> <span class="n">recuperacao__realm</span><span class="o">=</span><span class="n">contexto</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">first</span><span class="p">()</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">operacao</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">RecuperacaoSenhaError</span><span class="p">(</span><span class="s2">"Operação não encontrada."</span><span class="p">,</span> <span class="mi">409</span><span class="p">)</span>
+        <span class="n">_registrar_resultado</span><span class="p">(</span><span class="n">operacao</span><span class="p">,</span> <span class="n">resultado</span><span class="p">,</span> <span class="n">motivo</span><span class="p">)</span>
+    <span class="c1"># O resultado deve ser apresentado depois do commit da transação.</span>
+    <span class="k">return</span> <span class="n">_resultado_alteracao</span><span class="p">(</span><span class="n">operacao</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Direitos autorais .</p>
+  </div>
+
+  Compilado com <a href="https://www.sphinx-doc.org/">Sphinx</a> usando um
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    fornecido por <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

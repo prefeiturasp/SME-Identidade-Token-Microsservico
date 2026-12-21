@@ -1,0 +1,267 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="pt-BR" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apps.recuperacao_senha.api.views &mdash; SME-Identidade-Token-Microsservico</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=c0c8e3fa"></script>
+      <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../../_static/translations.js?v=71a39b36"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Índice" href="../../../../genindex.html" />
+    <link rel="search" title="Buscar" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            SME-Identidade-Token-Microsservico
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Pesquisar documentos" aria-label="Pesquisar documentos" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navegação">
+              <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/visao_geral.html">Visão Geral</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/fluxo_token_enriquecido.html">Fluxo do Token JWT Enriquecido</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Referência de código</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu de navegação móvel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">SME-Identidade-Token-Microsservico</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Navegação da página">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Código do módulo</a></li>
+      <li class="breadcrumb-item active">apps.recuperacao_senha.api.views</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Código-fonte para apps.recuperacao_senha.api.views</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Operações internas de recuperação orquestradas pelo Gateway."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">smtplib</span><span class="w"> </span><span class="kn">import</span> <span class="n">SMTPException</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">drf_spectacular.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenApiTypes</span><span class="p">,</span> <span class="n">extend_schema</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">Request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework.response</span><span class="w"> </span><span class="kn">import</span> <span class="n">Response</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework.views</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIView</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.recuperacao_senha.api.serializers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ConclusaoSerializer</span><span class="p">,</span>
+    <span class="n">ReservaSerializer</span><span class="p">,</span>
+    <span class="n">SolicitacaoSerializer</span><span class="p">,</span>
+    <span class="n">TokenSerializer</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.recuperacao_senha.dtos</span><span class="w"> </span><span class="kn">import</span> <span class="n">UsuarioIdentidade</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.recuperacao_senha.services</span><span class="w"> </span><span class="kn">import</span> <span class="n">recuperacao_senha</span>
+
+
+<div class="viewcode-block" id="RecuperacaoBaseView">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.api.views.RecuperacaoBaseView">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RecuperacaoBaseView</span><span class="p">(</span><span class="n">APIView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Preserva as mensagens de negócio e oculta falhas de envio."""</span>
+
+<div class="viewcode-block" id="RecuperacaoBaseView.handle_exception">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.api.views.RecuperacaoBaseView.handle_exception">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_exception</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Traduz erros de recuperação sem depender de um provedor."""</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">recuperacao_senha</span><span class="o">.</span><span class="n">RecuperacaoSenhaError</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">Response</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">),</span> <span class="n">status</span><span class="o">=</span><span class="n">exc</span><span class="o">.</span><span class="n">status</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="p">(</span><span class="n">SMTPException</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>
+                <span class="s2">"Não foi possível concluir a recuperação de senha."</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="mi">502</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">handle_exception</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="SolicitarView">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.api.views.SolicitarView">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SolicitarView</span><span class="p">(</span><span class="n">RecuperacaoBaseView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Emite o link usando a conta normalizada pelo Gateway."""</span>
+
+<div class="viewcode-block" id="SolicitarView.post">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.api.views.SolicitarView.post">[documentos]</a>
+    <span class="nd">@extend_schema</span><span class="p">(</span>
+        <span class="n">request</span><span class="o">=</span><span class="n">SolicitacaoSerializer</span><span class="p">,</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">OpenApiTypes</span><span class="o">.</span><span class="n">STR</span><span class="p">},</span>
+        <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"Recuperação de senha"</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Valida o sistema, armazena a solicitação e envia o e-mail."""</span>
+        <span class="n">entrada</span> <span class="o">=</span> <span class="n">SolicitacaoSerializer</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">entrada</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">raise_exception</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">dados</span> <span class="o">=</span> <span class="n">entrada</span><span class="o">.</span><span class="n">validated_data</span>
+        <span class="n">conta</span> <span class="o">=</span> <span class="n">UsuarioIdentidade</span><span class="p">(</span><span class="o">**</span><span class="n">dados</span><span class="p">[</span><span class="s2">"conta"</span><span class="p">])</span> <span class="k">if</span> <span class="n">dados</span><span class="p">[</span><span class="s2">"conta"</span><span class="p">]</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>
+            <span class="n">recuperacao_senha</span><span class="o">.</span><span class="n">solicitar</span><span class="p">(</span>
+                <span class="n">dados</span><span class="p">[</span><span class="s2">"login"</span><span class="p">],</span> <span class="n">dados</span><span class="p">[</span><span class="s2">"sistema"</span><span class="p">],</span> <span class="n">dados</span><span class="p">[</span><span class="s2">"contexto"</span><span class="p">],</span> <span class="n">conta</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ValidarView">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.api.views.ValidarView">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ValidarView</span><span class="p">(</span><span class="n">RecuperacaoBaseView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Consulta exclusivamente a validade local do UUID."""</span>
+
+<div class="viewcode-block" id="ValidarView.post">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.api.views.ValidarView.post">[documentos]</a>
+    <span class="nd">@extend_schema</span><span class="p">(</span>
+        <span class="n">request</span><span class="o">=</span><span class="n">TokenSerializer</span><span class="p">,</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">OpenApiTypes</span><span class="o">.</span><span class="n">BOOL</span><span class="p">},</span>
+        <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"Recuperação de senha"</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Retorna falso para códigos expirados, reservados ou utilizados."""</span>
+        <span class="n">entrada</span> <span class="o">=</span> <span class="n">TokenSerializer</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">entrada</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">raise_exception</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">dados</span> <span class="o">=</span> <span class="n">entrada</span><span class="o">.</span><span class="n">validated_data</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">recuperacao_senha</span><span class="o">.</span><span class="n">hash_token</span><span class="p">(</span><span class="n">dados</span><span class="p">[</span><span class="s2">"token"</span><span class="p">]):</span>
+            <span class="k">return</span> <span class="n">Response</span><span class="p">(</span><span class="s2">"O token informado é inválido"</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>
+            <span class="n">recuperacao_senha</span><span class="o">.</span><span class="n">validar</span><span class="p">(</span><span class="n">dados</span><span class="p">[</span><span class="s2">"token"</span><span class="p">],</span> <span class="n">dados</span><span class="p">[</span><span class="s2">"contexto"</span><span class="p">])</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ConsultarAlteracaoView">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.api.views.ConsultarAlteracaoView">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ConsultarAlteracaoView</span><span class="p">(</span><span class="n">RecuperacaoBaseView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Identifica a conta associada ao UUID sem reservar seu uso."""</span>
+
+<div class="viewcode-block" id="ConsultarAlteracaoView.post">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.api.views.ConsultarAlteracaoView.post">[documentos]</a>
+    <span class="nd">@extend_schema</span><span class="p">(</span>
+        <span class="n">request</span><span class="o">=</span><span class="n">TokenSerializer</span><span class="p">,</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">OpenApiTypes</span><span class="o">.</span><span class="n">OBJECT</span><span class="p">},</span>
+        <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"Recuperação de senha"</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Retorna a identidade que o Gateway deve consultar."""</span>
+        <span class="n">entrada</span> <span class="o">=</span> <span class="n">TokenSerializer</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">entrada</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">raise_exception</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>
+            <span class="n">recuperacao_senha</span><span class="o">.</span><span class="n">consultar_alteracao</span><span class="p">(</span><span class="o">**</span><span class="n">entrada</span><span class="o">.</span><span class="n">validated_data</span><span class="p">)</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReservarAlteracaoView">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.api.views.ReservarAlteracaoView">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReservarAlteracaoView</span><span class="p">(</span><span class="n">RecuperacaoBaseView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Autoriza uma única tentativa de alteração de credencial."""</span>
+
+<div class="viewcode-block" id="ReservarAlteracaoView.post">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.api.views.ReservarAlteracaoView.post">[documentos]</a>
+    <span class="nd">@extend_schema</span><span class="p">(</span>
+        <span class="n">request</span><span class="o">=</span><span class="n">ReservaSerializer</span><span class="p">,</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">OpenApiTypes</span><span class="o">.</span><span class="n">OBJECT</span><span class="p">},</span>
+        <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"Recuperação de senha"</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Valida conta, senha e token antes de reservar a operação."""</span>
+        <span class="n">entrada</span> <span class="o">=</span> <span class="n">ReservaSerializer</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">entrada</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">raise_exception</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">dados</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">entrada</span><span class="o">.</span><span class="n">validated_data</span><span class="p">)</span>
+        <span class="n">dados</span><span class="p">[</span><span class="s2">"conta"</span><span class="p">]</span> <span class="o">=</span> <span class="n">UsuarioIdentidade</span><span class="p">(</span><span class="o">**</span><span class="n">dados</span><span class="p">[</span><span class="s2">"conta"</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">Response</span><span class="p">(</span><span class="n">recuperacao_senha</span><span class="o">.</span><span class="n">reservar_alteracao</span><span class="p">(</span><span class="o">**</span><span class="n">dados</span><span class="p">))</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ConcluirAlteracaoView">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.api.views.ConcluirAlteracaoView">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ConcluirAlteracaoView</span><span class="p">(</span><span class="n">RecuperacaoBaseView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Registra o resultado sem repetir a alteração no provedor."""</span>
+
+<div class="viewcode-block" id="ConcluirAlteracaoView.post">
+<a class="viewcode-back" href="../../../../api.html#apps.recuperacao_senha.api.views.ConcluirAlteracaoView.post">[documentos]</a>
+    <span class="nd">@extend_schema</span><span class="p">(</span>
+        <span class="n">request</span><span class="o">=</span><span class="n">ConclusaoSerializer</span><span class="p">,</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">OpenApiTypes</span><span class="o">.</span><span class="n">STR</span><span class="p">},</span>
+        <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"Recuperação de senha"</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Finaliza a reserva de forma idempotente."""</span>
+        <span class="n">entrada</span> <span class="o">=</span> <span class="n">ConclusaoSerializer</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">entrada</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">raise_exception</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>
+            <span class="n">recuperacao_senha</span><span class="o">.</span><span class="n">concluir_alteracao</span><span class="p">(</span><span class="o">**</span><span class="n">entrada</span><span class="o">.</span><span class="n">validated_data</span><span class="p">)</span>
+        <span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Direitos autorais .</p>
+  </div>
+
+  Compilado com <a href="https://www.sphinx-doc.org/">Sphinx</a> usando um
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    fornecido por <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

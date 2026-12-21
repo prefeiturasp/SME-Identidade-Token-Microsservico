@@ -13,7 +13,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../../_static/translations.js?v=71a39b36"></script>
@@ -46,6 +46,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/visao_geral.html">Visão Geral</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/fluxo_token_enriquecido.html">Fluxo do Token JWT Enriquecido</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Referência de código</a></li>
 </ul>
 
@@ -153,7 +155,7 @@
         <span class="n">summary</span><span class="o">=</span><span class="s2">"Gerar token enriquecido"</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
             <span class="s2">"Gera um JWT enriquecido utilizando os dados da conta "</span>
-            <span class="s2">"Keycloak e a projeção de autorização do usuário. "</span>
+            <span class="s2">"fornecidos pelo Gateway e a projeção de autorização do usuário. "</span>
             <span class="s2">"Retorna também as permissões associadas ao usuário."</span>
         <span class="p">),</span>
         <span class="n">request</span><span class="o">=</span><span class="n">TokenEnriquecidoRequestSerializer</span><span class="p">,</span>
@@ -173,7 +175,7 @@
 <span class="sd">        juntamente com sua data de expiração.</span>
 
 <span class="sd">        Args:</span>
-<span class="sd">            request: Requisição HTTP contendo os dados da conta Keycloak.</span>
+<span class="sd">            request: Requisição HTTP com a conta fornecida pelo Gateway.</span>
 <span class="sd">            usuario_id: Identificador único do usuário.</span>
 
 <span class="sd">        Returns:</span>
@@ -192,7 +194,7 @@
 
         <span class="n">resposta</span> <span class="o">=</span> <span class="n">TokenEnriquecidoService</span><span class="o">.</span><span class="n">gerar</span><span class="p">(</span>
             <span class="n">usuario_id</span><span class="o">=</span><span class="n">usuario_id</span><span class="p">,</span>
-            <span class="n">conta_keycloak</span><span class="o">=</span><span class="n">serializer</span><span class="o">.</span><span class="n">validated_data</span><span class="p">,</span>
+            <span class="n">conta_identidade</span><span class="o">=</span><span class="n">serializer</span><span class="o">.</span><span class="n">validated_data</span><span class="p">,</span>
             <span class="n">perfil</span><span class="o">=</span><span class="n">serializer</span><span class="o">.</span><span class="n">validated_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"perfil"</span><span class="p">),</span>
             <span class="n">sistema_id</span><span class="o">=</span><span class="n">serializer</span><span class="o">.</span><span class="n">validated_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sistema_id"</span><span class="p">),</span>
         <span class="p">)</span>

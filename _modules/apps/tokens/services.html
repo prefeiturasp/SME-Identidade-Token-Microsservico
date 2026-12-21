@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../_static/translations.js?v=71a39b36"></script>
@@ -46,6 +46,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../arquitetura/visao_geral.html">Visão Geral</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../arquitetura/fluxo_token_enriquecido.html">Fluxo do Token JWT Enriquecido</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api.html">Referência de código</a></li>
 </ul>
 
@@ -100,7 +102,7 @@
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">gerar</span><span class="p">(</span>
         <span class="n">usuario_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">,</span>
-        <span class="n">conta_keycloak</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+        <span class="n">conta_identidade</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
         <span class="n">perfil</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">sistema_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
@@ -110,9 +112,12 @@
 <span class="sd">        Caso contrário, a projeção do usuário é consultada, um novo</span>
 <span class="sd">        token é gerado e armazenado em cache.</span>
 
+<span class="sd">        O cache é individualizado pela combinação de usuário, perfil e</span>
+<span class="sd">        sistema.</span>
+
 <span class="sd">        Args:</span>
 <span class="sd">            usuario_id: Identificador único do usuário.</span>
-<span class="sd">            conta_keycloak: Dados da conta autenticada no Keycloak.</span>
+<span class="sd">            conta_identidade: Conta autenticada fornecida pelo Gateway.</span>
 <span class="sd">            perfil: Perfil selecionado para composição do token.</span>
 <span class="sd">            sistema_id: Sistema utilizado para filtrar as permissões,</span>
 <span class="sd">                quando informado.</span>
@@ -121,7 +126,11 @@
 <span class="sd">            Dados do Token Enriquecido contendo o JWT, a data de</span>
 <span class="sd">            expiração e as permissões do usuário.</span>
 <span class="sd">        """</span>
-        <span class="n">chave</span> <span class="o">=</span> <span class="n">chaves</span><span class="o">.</span><span class="n">token_enriquecido</span><span class="p">(</span><span class="n">usuario_id</span><span class="p">)</span>
+        <span class="n">chave</span> <span class="o">=</span> <span class="n">chaves</span><span class="o">.</span><span class="n">token_enriquecido</span><span class="p">(</span>
+            <span class="n">usuario_id</span><span class="o">=</span><span class="n">usuario_id</span><span class="p">,</span>
+            <span class="n">perfil</span><span class="o">=</span><span class="n">perfil</span><span class="p">,</span>
+            <span class="n">sistema_id</span><span class="o">=</span><span class="n">sistema_id</span><span class="p">,</span>
+        <span class="p">)</span>
 
         <span class="n">resposta</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span>
             <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
@@ -130,30 +139,45 @@
 
         <span class="k">if</span> <span class="n">resposta</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                <span class="s2">"Cache hit para o Token Enriquecido do usuário </span><span class="si">%s</span><span class="s2">."</span><span class="p">,</span>
+                <span class="p">(</span>
+                    <span class="s2">"Cache hit para o Token Enriquecido do usuário </span><span class="si">%s</span><span class="s2"> "</span>
+                    <span class="s2">"(perfil=</span><span class="si">%s</span><span class="s2">, sistema_id=</span><span class="si">%s</span><span class="s2">)."</span>
+                <span class="p">),</span>
                 <span class="n">usuario_id</span><span class="p">,</span>
+                <span class="n">perfil</span><span class="p">,</span>
+                <span class="n">sistema_id</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="k">return</span> <span class="n">resposta</span>
 
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="s2">"Cache miss para o Token Enriquecido do usuário </span><span class="si">%s</span><span class="s2">."</span><span class="p">,</span>
+            <span class="p">(</span>
+                <span class="s2">"Cache miss para o Token Enriquecido do usuário </span><span class="si">%s</span><span class="s2"> "</span>
+                <span class="s2">"(perfil=</span><span class="si">%s</span><span class="s2">, sistema_id=</span><span class="si">%s</span><span class="s2">)."</span>
+            <span class="p">),</span>
             <span class="n">usuario_id</span><span class="p">,</span>
+            <span class="n">perfil</span><span class="p">,</span>
+            <span class="n">sistema_id</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="n">projecao_usuario</span> <span class="o">=</span> <span class="n">TokenEnriquecidoService</span><span class="o">.</span><span class="n">_obter_projecao_usuario</span><span class="p">(</span>
-            <span class="n">usuario_id</span><span class="p">,</span>
+            <span class="n">usuario_id</span><span class="o">=</span><span class="n">usuario_id</span><span class="p">,</span>
             <span class="n">sistema_id</span><span class="o">=</span><span class="n">sistema_id</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="n">token</span><span class="p">,</span> <span class="n">expiracao</span><span class="p">,</span> <span class="n">permissoes</span> <span class="o">=</span> <span class="n">compor_token_enriquecido</span><span class="p">(</span>
-            <span class="n">conta_keycloak</span><span class="o">=</span><span class="n">conta_keycloak</span><span class="p">,</span>
+            <span class="n">conta_identidade</span><span class="o">=</span><span class="n">conta_identidade</span><span class="p">,</span>
             <span class="n">projecao_usuario</span><span class="o">=</span><span class="n">projecao_usuario</span><span class="p">,</span>
             <span class="n">perfil</span><span class="o">=</span><span class="n">perfil</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="s2">"Token Enriquecido gerado para o usuário </span><span class="si">%s</span><span class="s2">."</span><span class="p">,</span>
+            <span class="p">(</span>
+                <span class="s2">"Token Enriquecido gerado para o usuário </span><span class="si">%s</span><span class="s2"> "</span>
+                <span class="s2">"(perfil=</span><span class="si">%s</span><span class="s2">, sistema_id=</span><span class="si">%s</span><span class="s2">)."</span>
+            <span class="p">),</span>
             <span class="n">usuario_id</span><span class="p">,</span>
+            <span class="n">perfil</span><span class="p">,</span>
+            <span class="n">sistema_id</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="n">resposta</span> <span class="o">=</span> <span class="p">{</span>
@@ -168,8 +192,13 @@
         <span class="p">)</span>
 
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="s2">"Token Enriquecido armazenado em cache para o usuário </span><span class="si">%s</span><span class="s2">."</span><span class="p">,</span>
+            <span class="p">(</span>
+                <span class="s2">"Token Enriquecido armazenado em cache para o usuário </span><span class="si">%s</span><span class="s2"> "</span>
+                <span class="s2">"(perfil=</span><span class="si">%s</span><span class="s2">, sistema_id=</span><span class="si">%s</span><span class="s2">)."</span>
+            <span class="p">),</span>
             <span class="n">usuario_id</span><span class="p">,</span>
+            <span class="n">perfil</span><span class="p">,</span>
+            <span class="n">sistema_id</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="k">return</span> <span class="n">resposta</span></div>
@@ -220,22 +249,59 @@
 <a class="viewcode-back" href="../../../api.html#apps.tokens.services.TokenEnriquecidoService.invalidar">[documentos]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">invalidar</span><span class="p">(</span><span class="n">usuario_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Invalida o Token Enriquecido em cache de um usuário.</span>
+<span class="w">        </span><span class="sd">"""Invalida todos os Tokens Enriquecidos em cache de um usuário.</span>
 
-<span class="sd">        Remove do cache o Token Enriquecido associado ao usuário,</span>
-<span class="sd">        garantindo que uma nova versão seja gerada na próxima</span>
-<span class="sd">        solicitação.</span>
+<span class="sd">        Remove todas as variações de Token Enriquecido associadas ao</span>
+<span class="sd">        usuário, independentemente do perfil ou sistema utilizado.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            usuario_id: Identificador único do usuário.</span>
 <span class="sd">        """</span>
-        <span class="n">CacheService</span><span class="o">.</span><span class="n">invalidar</span><span class="p">(</span>
-            <span class="n">chaves</span><span class="o">.</span><span class="n">token_enriquecido</span><span class="p">(</span><span class="n">usuario_id</span><span class="p">),</span>
+        <span class="n">CacheService</span><span class="o">.</span><span class="n">invalidar_padrao</span><span class="p">(</span>
+            <span class="n">chaves</span><span class="o">.</span><span class="n">tokens_enriquecidos_usuario</span><span class="p">(</span><span class="n">usuario_id</span><span class="p">),</span>
         <span class="p">)</span>
 
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="s2">"Cache do Token Enriquecido invalidado para o usuário </span><span class="si">%s</span><span class="s2">."</span><span class="p">,</span>
+            <span class="s2">"Caches do Token Enriquecido invalidados para o usuário </span><span class="si">%s</span><span class="s2">."</span><span class="p">,</span>
             <span class="n">usuario_id</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TokenEnriquecidoService.invalidar_contexto">
+<a class="viewcode-back" href="../../../api.html#apps.tokens.services.TokenEnriquecidoService.invalidar_contexto">[documentos]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">invalidar_contexto</span><span class="p">(</span>
+        <span class="n">usuario_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">,</span>
+        <span class="n">perfil</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sistema_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Invalida um Token Enriquecido específico em cache.</span>
+
+<span class="sd">        Esse método permite invalidar uma única combinação de usuário,</span>
+<span class="sd">        perfil e sistema. Atualmente, a invalidação principal é realizada</span>
+<span class="sd">        pelo método ``invalidar``, que remove todos os caches do usuário.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            usuario_id: Identificador único do usuário.</span>
+<span class="sd">            perfil: Identificador do perfil selecionado.</span>
+<span class="sd">            sistema_id: Identificador do sistema selecionado.</span>
+<span class="sd">        """</span>
+        <span class="n">chave</span> <span class="o">=</span> <span class="n">chaves</span><span class="o">.</span><span class="n">token_enriquecido</span><span class="p">(</span>
+            <span class="n">usuario_id</span><span class="o">=</span><span class="n">usuario_id</span><span class="p">,</span>
+            <span class="n">perfil</span><span class="o">=</span><span class="n">perfil</span><span class="p">,</span>
+            <span class="n">sistema_id</span><span class="o">=</span><span class="n">sistema_id</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">CacheService</span><span class="o">.</span><span class="n">invalidar</span><span class="p">(</span><span class="n">chave</span><span class="p">)</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="s2">"Cache do Token Enriquecido invalidado para o usuário </span><span class="si">%s</span><span class="s2"> "</span>
+                <span class="s2">"(perfil=</span><span class="si">%s</span><span class="s2">, sistema_id=</span><span class="si">%s</span><span class="s2">)."</span>
+            <span class="p">),</span>
+            <span class="n">usuario_id</span><span class="p">,</span>
+            <span class="n">perfil</span><span class="p">,</span>
+            <span class="n">sistema_id</span><span class="p">,</span>
         <span class="p">)</span></div>
 </div>
 

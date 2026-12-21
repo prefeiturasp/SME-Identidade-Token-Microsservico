@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/translations.js?v=71a39b36"></script>
@@ -60,6 +60,8 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">Referência de código</a></li>
 </ul>
 
@@ -92,7 +94,7 @@
 <section id="objetivo">
 <h2>Objetivo<a class="headerlink" href="#objetivo" title="Link para este cabeçalho"></a></h2>
 <p>O Token JWT Enriquecido é um JWT próprio da plataforma, emitido pelo <strong>SME-Identidade-Token-Microsservico</strong>.</p>
-<p>Seu objetivo é disponibilizar aos sistemas consumidores uma representação consolidada das informações de autorização do usuário, reunindo atributos provenientes do Keycloak e das projeções mantidas pelo Token-MS.</p>
+<p>Seu objetivo é disponibilizar aos sistemas consumidores uma representação consolidada das informações de autorização do usuário, reunindo os dados da conta normalizada fornecida pelo Gateway e das projeções mantidas pelo Token-MS.</p>
 <p>Esse token <strong>não substitui</strong> o Access Token emitido pelo Keycloak. O Keycloak continua sendo responsável pela autenticação dos usuários, enquanto o Token-MS é responsável pela composição e emissão do Token JWT Enriquecido.</p>
 <p>Para otimizar esse processo, o Token-MS utiliza uma camada de cache baseada em <strong>KeyDB</strong>, permitindo reutilizar tokens enriquecidos previamente gerados enquanto permanecerem válidos.</p>
 </section>
@@ -270,7 +272,7 @@ Consumir as claims
 <hr class="docutils" />
 <section id="claims-do-token">
 <h2>Claims do Token<a class="headerlink" href="#claims-do-token" title="Link para este cabeçalho"></a></h2>
-<p>O Token JWT Enriquecido reúne informações provenientes do Keycloak e das projeções mantidas pelo Token-MS.</p>
+<p>O Token JWT Enriquecido reúne a conta fornecida pelo Gateway e as projeções mantidas pelo Token-MS. O nome público <code class="docutils literal notranslate"><span class="pre">kc_user_id</span></code> é preservado por compatibilidade; o MS-Token não consulta o provedor de autenticação para compor essas claims.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Claim</p></th>
@@ -279,10 +281,10 @@ Consumir as claims
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sub</span></code>, <code class="docutils literal notranslate"><span class="pre">preferred_username</span></code>, <code class="docutils literal notranslate"><span class="pre">email</span></code></p></td>
-<td><p>Keycloak</p></td>
+<td><p>Conta fornecida pelo Gateway</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rf</span></code>, <code class="docutils literal notranslate"><span class="pre">cpf</span></code></p></td>
-<td><p>Keycloak (sobrescritos pela projeção do Token-MS, quando disponível)</p></td>
+<td><p>Conta fornecida pelo Gateway (sobrescritos pela projeção do Token-MS, quando disponível)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nome</span></code>, <code class="docutils literal notranslate"><span class="pre">situacao</span></code>, <code class="docutils literal notranslate"><span class="pre">dre_codigo</span></code>, <code class="docutils literal notranslate"><span class="pre">contrato_externo</span></code></p></td>
 <td><p>Token-MS</p></td>

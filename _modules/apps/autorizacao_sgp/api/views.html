@@ -1,0 +1,520 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="pt-BR" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apps.autorizacao_sgp.api.views &mdash; SME-Identidade-Token-Microsservico</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=c0c8e3fa"></script>
+      <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../../_static/translations.js?v=71a39b36"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Índice" href="../../../../genindex.html" />
+    <link rel="search" title="Buscar" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            SME-Identidade-Token-Microsservico
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Pesquisar documentos" aria-label="Pesquisar documentos" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navegação">
+              <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/visao_geral.html">Visão Geral</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/fluxo_token_enriquecido.html">Fluxo do Token JWT Enriquecido</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../recuperacao-senha.html">Recuperação de senha</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../permissoes-perfil-sgp.html">Permissões por perfil SGP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Referência de código</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu de navegação móvel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">SME-Identidade-Token-Microsservico</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Navegação da página">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Código do módulo</a></li>
+      <li class="breadcrumb-item active">apps.autorizacao_sgp.api.views</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Código-fonte para apps.autorizacao_sgp.api.views</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Consultas de grupos e permissões SGP."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">jwt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.core.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImproperlyConfigured</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatabaseError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.db.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">QuerySet</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">drf_spectacular.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">OpenApiResponse</span><span class="p">,</span>
+    <span class="n">extend_schema</span><span class="p">,</span>
+    <span class="n">extend_schema_view</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">status</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework.generics</span><span class="w"> </span><span class="kn">import</span> <span class="n">ListAPIView</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">Request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework.response</span><span class="w"> </span><span class="kn">import</span> <span class="n">Response</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework.serializers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Serializer</span><span class="p">,</span> <span class="n">ValidationError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework.views</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIView</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.autorizacao_sgp.api.serializers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CodigoPermissaoConsultaSGPSerializer</span><span class="p">,</span>
+    <span class="n">FiltroCodigoPermissaoSGPSerializer</span><span class="p">,</span>
+    <span class="n">FiltroGrupoCargoSGPSerializer</span><span class="p">,</span>
+    <span class="n">FiltroGrupoFuncaoAtividadeSGPSerializer</span><span class="p">,</span>
+    <span class="n">FiltroGrupoFuncaoExternaSGPSerializer</span><span class="p">,</span>
+    <span class="n">FiltroGrupoSGPSerializer</span><span class="p">,</span>
+    <span class="n">FiltroPermissaoGrupoSGPSerializer</span><span class="p">,</span>
+    <span class="n">GrupoCargoSGPSerializer</span><span class="p">,</span>
+    <span class="n">GrupoFuncaoAtividadeSGPSerializer</span><span class="p">,</span>
+    <span class="n">GrupoFuncaoExternaSGPSerializer</span><span class="p">,</span>
+    <span class="n">GrupoSGPSerializer</span><span class="p">,</span>
+    <span class="n">PermissaoGrupoSGPSerializer</span><span class="p">,</span>
+    <span class="n">PushBatchAutorizacaoSGPSerializer</span><span class="p">,</span>
+    <span class="n">TokenSGPRequestSerializer</span><span class="p">,</span>
+    <span class="n">TokenSGPResponseSerializer</span><span class="p">,</span>
+    <span class="n">TokenSondagemRequestSerializer</span><span class="p">,</span>
+    <span class="n">TokenSondagemResponseSerializer</span><span class="p">,</span>
+    <span class="n">TraduzirPermissoesSerializer</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.autorizacao_sgp.models</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CodigoPermissaoSGP</span><span class="p">,</span>
+    <span class="n">GrupoCargoSGP</span><span class="p">,</span>
+    <span class="n">GrupoFuncaoAtividadeSGP</span><span class="p">,</span>
+    <span class="n">GrupoFuncaoExternaSGP</span><span class="p">,</span>
+    <span class="n">GrupoSGP</span><span class="p">,</span>
+    <span class="n">PermissaoGrupoSGP</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.autorizacao_sgp.services.grupos_e_permissoes</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">traduzir_permissoes_sgp</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.autorizacao_sgp.services.sincronizacao</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">sincronizar_lote_autorizacao_sgp</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.autorizacao_sgp.services.token_legado</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ConfirmacaoContaIndisponivelError</span><span class="p">,</span>
+    <span class="n">ContaInvalidaError</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.autorizacao_sgp.services.token_sgp</span><span class="w"> </span><span class="kn">import</span> <span class="n">emitir_token_sgp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.autorizacao_sgp.services.token_sondagem</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">emitir_token_sondagem</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="n">_TAG</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Autorização SGP"</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="TraduzirPermissoesSGPView">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.TraduzirPermissoesSGPView">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TraduzirPermissoesSGPView</span><span class="p">(</span><span class="n">APIView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Traduz concessões do provedor de autorização para códigos legados."""</span>
+
+<div class="viewcode-block" id="TraduzirPermissoesSGPView.post">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.TraduzirPermissoesSGPView.post">[documentos]</a>
+    <span class="nd">@extend_schema</span><span class="p">(</span>
+        <span class="n">tags</span><span class="o">=</span><span class="n">_TAG</span><span class="p">,</span>
+        <span class="n">summary</span><span class="o">=</span><span class="s2">"Traduzir permissões para os códigos do SGP"</span><span class="p">,</span>
+        <span class="n">request</span><span class="o">=</span><span class="n">TraduzirPermissoesSerializer</span><span class="p">,</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"array"</span><span class="p">,</span> <span class="s2">"items"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"integer"</span><span class="p">}}},</span>
+    <span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Traduz as permissões do perfil para os códigos do catálogo SGP.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            request: Requisição com a lista de acessos por recurso e ação</span>
+<span class="sd">                ou por módulo e ação numéricos.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Resposta HTTP 200 com os códigos de permissão únicos e ordenados.</span>
+<span class="sd">            A lista fica vazia quando o catálogo não contém correspondências.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValidationError: Se o formato dos acessos ou os dados usados</span>
+<span class="sd">                na tradução forem inválidos.</span>
+<span class="sd">        """</span>
+        <span class="n">entrada</span> <span class="o">=</span> <span class="n">TraduzirPermissoesSerializer</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">entrada</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">raise_exception</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">codigos</span> <span class="o">=</span> <span class="n">traduzir_permissoes_sgp</span><span class="p">(</span>
+                <span class="n">entrada</span><span class="o">.</span><span class="n">validated_data</span><span class="p">[</span><span class="s2">"acessos"</span><span class="p">]</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">erro</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ValidationError</span><span class="p">({</span><span class="s2">"acessos"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">erro</span><span class="p">)})</span> <span class="kn">from</span><span class="w"> </span><span class="nn">erro</span>
+        <span class="k">return</span> <span class="n">Response</span><span class="p">(</span><span class="n">codigos</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="TokenSondagemView">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.TokenSondagemView">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TokenSondagemView</span><span class="p">(</span><span class="n">APIView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Emite o pacote legado com a conta confirmada pelo gateway."""</span>
+
+<div class="viewcode-block" id="TokenSondagemView.post">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.TokenSondagemView.post">[documentos]</a>
+    <span class="nd">@extend_schema</span><span class="p">(</span>
+        <span class="n">tags</span><span class="o">=</span><span class="n">_TAG</span><span class="p">,</span>
+        <span class="n">summary</span><span class="o">=</span><span class="s2">"Emitir dados de acesso da Sondagem"</span><span class="p">,</span>
+        <span class="n">request</span><span class="o">=</span><span class="n">TokenSondagemRequestSerializer</span><span class="p">,</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span>
+            <span class="mi">200</span><span class="p">:</span> <span class="n">TokenSondagemResponseSerializer</span><span class="p">,</span>
+            <span class="mi">400</span><span class="p">:</span> <span class="n">OpenApiResponse</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Pacote ou acessos inválidos."</span><span class="p">),</span>
+            <span class="mi">401</span><span class="p">:</span> <span class="n">OpenApiResponse</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"API key ausente ou inválida."</span><span class="p">),</span>
+            <span class="mi">422</span><span class="p">:</span> <span class="n">OpenApiResponse</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Conta inválida."</span><span class="p">),</span>
+            <span class="mi">503</span><span class="p">:</span> <span class="n">OpenApiResponse</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Emissão indisponível."</span><span class="p">),</span>
+        <span class="p">},</span>
+    <span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Gera o JWT da Sondagem após confirmar a conta no gateway.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            request: Requisição autenticada com os dados da conta, o UUID</span>
+<span class="sd">                do perfil e a lista de acessos concedidos.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Resposta HTTP 200 com o token, a expiração em UTC e as permissões.</span>
+<span class="sd">            Se o gateway indicar conta inválida, retorna HTTP 422 com o código</span>
+<span class="sd">            ``conta_invalida``. Falhas de comunicação, resposta inválida do</span>
+<span class="sd">            gateway, configuração incompleta ou falha de assinatura geram</span>
+<span class="sd">            HTTP 503.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValidationError: Se o corpo da requisição for inválido ou houver</span>
+<span class="sd">                erro na tradução dos acessos. A API responde com HTTP 400.</span>
+<span class="sd">        """</span>
+        <span class="n">entrada</span> <span class="o">=</span> <span class="n">TokenSondagemRequestSerializer</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">entrada</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">raise_exception</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">dados</span> <span class="o">=</span> <span class="n">emitir_token_sondagem</span><span class="p">(</span><span class="o">**</span><span class="n">entrada</span><span class="o">.</span><span class="n">validated_data</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">ContaInvalidaError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">Response</span><span class="p">({</span><span class="s2">"codigo"</span><span class="p">:</span> <span class="s2">"conta_invalida"</span><span class="p">},</span> <span class="n">status</span><span class="o">=</span><span class="mi">422</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span>
+            <span class="n">ConfirmacaoContaIndisponivelError</span><span class="p">,</span>
+            <span class="n">ImproperlyConfigured</span><span class="p">,</span>
+            <span class="n">jwt</span><span class="o">.</span><span class="n">PyJWTError</span><span class="p">,</span>
+        <span class="p">)</span> <span class="k">as</span> <span class="n">erro</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
+                <span class="s2">"Falha na emissão da Sondagem (</span><span class="si">%s</span><span class="s2">)."</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">erro</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="n">Response</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="o">.</span><span class="n">HTTP_503_SERVICE_UNAVAILABLE</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">erro</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ValidationError</span><span class="p">({</span><span class="s2">"acessos"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">erro</span><span class="p">)})</span> <span class="kn">from</span><span class="w"> </span><span class="nn">erro</span>
+        <span class="k">return</span> <span class="n">Response</span><span class="p">(</span><span class="n">TokenSondagemResponseSerializer</span><span class="p">(</span><span class="n">dados</span><span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="TokenSGPView">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.TokenSGPView">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TokenSGPView</span><span class="p">(</span><span class="n">APIView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Emite o pacote legado do SGP com a conta confirmada."""</span>
+
+<div class="viewcode-block" id="TokenSGPView.post">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.TokenSGPView.post">[documentos]</a>
+    <span class="nd">@extend_schema</span><span class="p">(</span>
+        <span class="n">tags</span><span class="o">=</span><span class="n">_TAG</span><span class="p">,</span>
+        <span class="n">summary</span><span class="o">=</span><span class="s2">"Emitir dados de acesso do SGP"</span><span class="p">,</span>
+        <span class="n">request</span><span class="o">=</span><span class="n">TokenSGPRequestSerializer</span><span class="p">,</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span>
+            <span class="mi">200</span><span class="p">:</span> <span class="n">TokenSGPResponseSerializer</span><span class="p">,</span>
+            <span class="mi">400</span><span class="p">:</span> <span class="n">OpenApiResponse</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Pacote ou acessos inválidos."</span><span class="p">),</span>
+            <span class="mi">401</span><span class="p">:</span> <span class="n">OpenApiResponse</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"API key ausente ou inválida."</span><span class="p">),</span>
+            <span class="mi">422</span><span class="p">:</span> <span class="n">OpenApiResponse</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Conta inválida."</span><span class="p">),</span>
+            <span class="mi">503</span><span class="p">:</span> <span class="n">OpenApiResponse</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Emissão indisponível."</span><span class="p">),</span>
+        <span class="p">},</span>
+    <span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Gera o JWT legado do SGP após confirmar a conta no gateway.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            request: Requisição autenticada com os dados da conta, o UUID</span>
+<span class="sd">                do perfil, os acessos concedidos e os dados opcionais</span>
+<span class="sd">                do administrador de suporte.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Resposta HTTP 200 com o token, a expiração em UTC e as</span>
+<span class="sd">            permissões do SGP. Retorna HTTP 422 quando a conta não</span>
+<span class="sd">            for confirmada ou HTTP 503 quando ocorrer uma falha</span>
+<span class="sd">            de integração, configuração, consulta ou assinatura.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValidationError: Se o corpo da requisição for inválido,</span>
+<span class="sd">                não houver acessos elegíveis ou ocorrer erro na</span>
+<span class="sd">                tradução das permissões.</span>
+<span class="sd">        """</span>
+        <span class="n">entrada</span> <span class="o">=</span> <span class="n">TokenSGPRequestSerializer</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">entrada</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">raise_exception</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">dados</span> <span class="o">=</span> <span class="n">emitir_token_sgp</span><span class="p">(</span><span class="o">**</span><span class="n">entrada</span><span class="o">.</span><span class="n">validated_data</span><span class="p">)</span>
+
+        <span class="k">except</span> <span class="n">ContaInvalidaError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>
+                <span class="p">{</span><span class="s2">"codigo"</span><span class="p">:</span> <span class="s2">"conta_invalida"</span><span class="p">},</span>
+                <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="o">.</span><span class="n">HTTP_422_UNPROCESSABLE_ENTITY</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="k">except</span> <span class="p">(</span>
+            <span class="n">ConfirmacaoContaIndisponivelError</span><span class="p">,</span>
+            <span class="n">ImproperlyConfigured</span><span class="p">,</span>
+            <span class="n">DatabaseError</span><span class="p">,</span>
+            <span class="n">jwt</span><span class="o">.</span><span class="n">PyJWTError</span><span class="p">,</span>
+        <span class="p">)</span> <span class="k">as</span> <span class="n">erro</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Falha na emissão do SGP (</span><span class="si">%s</span><span class="s2">)."</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">erro</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">Response</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="o">.</span><span class="n">HTTP_503_SERVICE_UNAVAILABLE</span><span class="p">)</span>
+
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">erro</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ValidationError</span><span class="p">({</span><span class="s2">"acessos"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">erro</span><span class="p">)})</span> <span class="kn">from</span><span class="w"> </span><span class="nn">erro</span>
+
+        <span class="k">return</span> <span class="n">Response</span><span class="p">(</span><span class="n">TokenSGPResponseSerializer</span><span class="p">(</span><span class="n">dados</span><span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ConsultaCatalogoSGPView">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.ConsultaCatalogoSGPView">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ConsultaCatalogoSGPView</span><span class="p">(</span><span class="n">ListAPIView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Aplica filtros tipados e retorna uma lista sem paginação."""</span>
+
+    <span class="n">filtro_serializer_class</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Serializer</span><span class="p">]</span>
+    <span class="n">pagination_class</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">filter_backends</span> <span class="o">=</span> <span class="p">[]</span>
+
+<div class="viewcode-block" id="ConsultaCatalogoSGPView.get_queryset">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.ConsultaCatalogoSGPView.get_queryset">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_queryset</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">QuerySet</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Filtra a consulta por igualdade combinando os campos com AND.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Registros ordenados por identificador.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            serializers.ValidationError: Se um filtro tiver formato inválido.</span>
+<span class="sd">        """</span>
+        <span class="n">entrada</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">filtro_serializer_class</span><span class="p">(</span>
+            <span class="n">data</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">query_params</span><span class="o">.</span><span class="n">dict</span><span class="p">()</span>
+        <span class="p">)</span>
+        <span class="n">entrada</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">raise_exception</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="nb">super</span><span class="p">()</span>
+            <span class="o">.</span><span class="n">get_queryset</span><span class="p">()</span>
+            <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="o">**</span><span class="n">entrada</span><span class="o">.</span><span class="n">validated_data</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">order_by</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="CodigosPermissoesSGPView">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.CodigosPermissoesSGPView">[documentos]</a>
+<span class="nd">@extend_schema_view</span><span class="p">(</span>
+    <span class="n">get</span><span class="o">=</span><span class="n">extend_schema</span><span class="p">(</span>
+        <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"Autorização SGP"</span><span class="p">],</span>
+        <span class="n">summary</span><span class="o">=</span><span class="s2">"Consultar códigos de permissão cadastrados"</span><span class="p">,</span>
+        <span class="n">parameters</span><span class="o">=</span><span class="p">[</span><span class="n">FiltroCodigoPermissaoSGPSerializer</span><span class="p">],</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">CodigoPermissaoConsultaSGPSerializer</span><span class="p">(</span><span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">)},</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CodigosPermissoesSGPView</span><span class="p">(</span><span class="n">ConsultaCatalogoSGPView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Consulta os códigos locais sem traduzir ou avaliar acessos."""</span>
+
+    <span class="n">queryset</span> <span class="o">=</span> <span class="n">CodigoPermissaoSGP</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="n">serializer_class</span> <span class="o">=</span> <span class="n">CodigoPermissaoConsultaSGPSerializer</span>
+    <span class="n">filtro_serializer_class</span> <span class="o">=</span> <span class="n">FiltroCodigoPermissaoSGPSerializer</span></div>
+
+
+
+<div class="viewcode-block" id="GruposSGPView">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GruposSGPView">[documentos]</a>
+<span class="nd">@extend_schema_view</span><span class="p">(</span>
+    <span class="n">get</span><span class="o">=</span><span class="n">extend_schema</span><span class="p">(</span>
+        <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"Autorização SGP"</span><span class="p">],</span>
+        <span class="n">parameters</span><span class="o">=</span><span class="p">[</span><span class="n">FiltroGrupoSGPSerializer</span><span class="p">],</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">GrupoSGPSerializer</span><span class="p">(</span><span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">)},</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GruposSGPView</span><span class="p">(</span><span class="n">ConsultaCatalogoSGPView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Consulta o catálogo de grupos, preservando GUIDs compartilhados."""</span>
+
+    <span class="n">queryset</span> <span class="o">=</span> <span class="n">GrupoSGP</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="n">serializer_class</span> <span class="o">=</span> <span class="n">GrupoSGPSerializer</span>
+    <span class="n">filtro_serializer_class</span> <span class="o">=</span> <span class="n">FiltroGrupoSGPSerializer</span></div>
+
+
+
+<div class="viewcode-block" id="GruposCargosSGPView">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GruposCargosSGPView">[documentos]</a>
+<span class="nd">@extend_schema_view</span><span class="p">(</span>
+    <span class="n">get</span><span class="o">=</span><span class="n">extend_schema</span><span class="p">(</span>
+        <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"Autorização SGP"</span><span class="p">],</span>
+        <span class="n">parameters</span><span class="o">=</span><span class="p">[</span><span class="n">FiltroGrupoCargoSGPSerializer</span><span class="p">],</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">GrupoCargoSGPSerializer</span><span class="p">(</span><span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">)},</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GruposCargosSGPView</span><span class="p">(</span><span class="n">ConsultaCatalogoSGPView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Consulta cargos elegíveis por grupo."""</span>
+
+    <span class="n">queryset</span> <span class="o">=</span> <span class="n">GrupoCargoSGP</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="n">serializer_class</span> <span class="o">=</span> <span class="n">GrupoCargoSGPSerializer</span>
+    <span class="n">filtro_serializer_class</span> <span class="o">=</span> <span class="n">FiltroGrupoCargoSGPSerializer</span></div>
+
+
+
+<div class="viewcode-block" id="GruposFuncoesAtividadeSGPView">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GruposFuncoesAtividadeSGPView">[documentos]</a>
+<span class="nd">@extend_schema_view</span><span class="p">(</span>
+    <span class="n">get</span><span class="o">=</span><span class="n">extend_schema</span><span class="p">(</span>
+        <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"Autorização SGP"</span><span class="p">],</span>
+        <span class="n">parameters</span><span class="o">=</span><span class="p">[</span><span class="n">FiltroGrupoFuncaoAtividadeSGPSerializer</span><span class="p">],</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">GrupoFuncaoAtividadeSGPSerializer</span><span class="p">(</span><span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">)},</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GruposFuncoesAtividadeSGPView</span><span class="p">(</span><span class="n">ConsultaCatalogoSGPView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Consulta funções de atividade por grupo."""</span>
+
+    <span class="n">queryset</span> <span class="o">=</span> <span class="n">GrupoFuncaoAtividadeSGP</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="n">serializer_class</span> <span class="o">=</span> <span class="n">GrupoFuncaoAtividadeSGPSerializer</span>
+    <span class="n">filtro_serializer_class</span> <span class="o">=</span> <span class="n">FiltroGrupoFuncaoAtividadeSGPSerializer</span></div>
+
+
+
+<div class="viewcode-block" id="GruposFuncoesExternasSGPView">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GruposFuncoesExternasSGPView">[documentos]</a>
+<span class="nd">@extend_schema_view</span><span class="p">(</span>
+    <span class="n">get</span><span class="o">=</span><span class="n">extend_schema</span><span class="p">(</span>
+        <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"Autorização SGP"</span><span class="p">],</span>
+        <span class="n">parameters</span><span class="o">=</span><span class="p">[</span><span class="n">FiltroGrupoFuncaoExternaSGPSerializer</span><span class="p">],</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">GrupoFuncaoExternaSGPSerializer</span><span class="p">(</span><span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">)},</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GruposFuncoesExternasSGPView</span><span class="p">(</span><span class="n">ConsultaCatalogoSGPView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Consulta funções externas por grupo."""</span>
+
+    <span class="n">queryset</span> <span class="o">=</span> <span class="n">GrupoFuncaoExternaSGP</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="n">serializer_class</span> <span class="o">=</span> <span class="n">GrupoFuncaoExternaSGPSerializer</span>
+    <span class="n">filtro_serializer_class</span> <span class="o">=</span> <span class="n">FiltroGrupoFuncaoExternaSGPSerializer</span></div>
+
+
+
+<div class="viewcode-block" id="GruposPermissoesSGPView">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.GruposPermissoesSGPView">[documentos]</a>
+<span class="nd">@extend_schema_view</span><span class="p">(</span>
+    <span class="n">get</span><span class="o">=</span><span class="n">extend_schema</span><span class="p">(</span>
+        <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"Autorização SGP"</span><span class="p">],</span>
+        <span class="n">parameters</span><span class="o">=</span><span class="p">[</span><span class="n">FiltroPermissaoGrupoSGPSerializer</span><span class="p">],</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="n">PermissaoGrupoSGPSerializer</span><span class="p">(</span><span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">)},</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GruposPermissoesSGPView</span><span class="p">(</span><span class="n">ConsultaCatalogoSGPView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Consulta associações de compatibilidade sem avaliar acesso."""</span>
+
+    <span class="n">queryset</span> <span class="o">=</span> <span class="n">PermissaoGrupoSGP</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="n">serializer_class</span> <span class="o">=</span> <span class="n">PermissaoGrupoSGPSerializer</span>
+    <span class="n">filtro_serializer_class</span> <span class="o">=</span> <span class="n">FiltroPermissaoGrupoSGPSerializer</span></div>
+
+
+
+<div class="viewcode-block" id="PushBatchAutorizacaoSGPView">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.PushBatchAutorizacaoSGPView">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PushBatchAutorizacaoSGPView</span><span class="p">(</span><span class="n">APIView</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Recebe as tabelas de autorização e parâmetros sem usuários."""</span>
+
+<div class="viewcode-block" id="PushBatchAutorizacaoSGPView.post">
+<a class="viewcode-back" href="../../../../api.html#apps.autorizacao_sgp.api.views.PushBatchAutorizacaoSGPView.post">[documentos]</a>
+    <span class="nd">@extend_schema</span><span class="p">(</span>
+        <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"Autorização SGP"</span><span class="p">],</span>
+        <span class="n">summary</span><span class="o">=</span><span class="s2">"Publicar tabelas de autorização SGP"</span><span class="p">,</span>
+        <span class="n">request</span><span class="o">=</span><span class="n">PushBatchAutorizacaoSGPSerializer</span><span class="p">,</span>
+        <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">200</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">}},</span>
+    <span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Valida e aplica a carga completa em operações em lote.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            request: Tabelas enviadas pelo ETL em campos separados.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Totais de registros processados por tabela.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            serializers.ValidationError: Se a carga for inválida.</span>
+<span class="sd">            django.db.DatabaseError: Se a gravação do lote falhar.</span>
+<span class="sd">        """</span>
+        <span class="n">entrada</span> <span class="o">=</span> <span class="n">PushBatchAutorizacaoSGPSerializer</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">entrada</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">raise_exception</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>
+            <span class="n">sincronizar_lote_autorizacao_sgp</span><span class="p">(</span><span class="n">entrada</span><span class="o">.</span><span class="n">validated_data</span><span class="p">)</span>
+        <span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Direitos autorais .</p>
+  </div>
+
+  Compilado com <a href="https://www.sphinx-doc.org/">Sphinx</a> usando um
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    fornecido por <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
