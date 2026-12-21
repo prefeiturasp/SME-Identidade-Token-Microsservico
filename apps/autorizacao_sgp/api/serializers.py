@@ -119,6 +119,70 @@ class TokenSondagemResponseSerializer(serializers.Serializer):
     permissoes = serializers.ListField(child=serializers.IntegerField())
 
 
+class TokenSGPRequestSerializer(TraduzirPermissoesSerializer):
+    """Valida os dados necessários à emissão do JWT legado do SGP."""
+
+    id_conta = serializers.CharField()
+    login = serializers.CharField(trim_whitespace=False)
+    nome = serializers.CharField(
+        allow_blank=True,
+        trim_whitespace=False,
+    )
+    rf = serializers.CharField(
+        allow_blank=True,
+        trim_whitespace=False,
+    )
+    perfil = serializers.UUIDField()
+    login_adm = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        trim_whitespace=False,
+        default=None,
+    )
+    nome_adm = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        trim_whitespace=False,
+        default=None,
+    )
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        """Valida os dados administrativos recebidos do gateway.
+
+        Args:
+            attrs: Campos previamente validados pelo serializer.
+
+        Returns:
+            Dados validados para emissão do JWT legado do SGP.
+
+        Raises:
+            serializers.ValidationError: Se houver login administrativo
+                sem o respectivo nome resolvido pelo gateway.
+        """
+        login_adm = attrs.get("login_adm")
+        nome_adm = attrs.get("nome_adm")
+
+        if not login_adm:
+            attrs["login_adm"] = None
+            attrs["nome_adm"] = None
+        elif nome_adm is None:
+            raise serializers.ValidationError(
+                {"nome_adm": "Nome do administrador não resolvido."}
+            )
+
+        return attrs
+
+
+class TokenSGPResponseSerializer(serializers.Serializer):
+    """Representa o pacote de dados de acesso legado do SGP."""
+
+    token = serializers.CharField()
+    dataExpiracaoToken = serializers.DateTimeField(default_timezone=UTC)
+    permissoes = serializers.ListField(child=serializers.IntegerField())
+
+
 class ListaCodigosPermissaoSerializer(serializers.ListSerializer):
     """Valida a unicidade dos códigos na carga completa do catálogo."""
 

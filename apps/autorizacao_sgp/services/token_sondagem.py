@@ -1,58 +1,22 @@
 """Emissão do JWT legado da Sondagem."""
 
-from datetime import UTC, datetime, timedelta
 from typing import Any
-from urllib.parse import urlsplit
 from uuid import UUID
-
-import httpx
-import jwt
-from django.conf import settings
-from django.core.exceptions import ImproperlyConfigured
 
 from apps.autorizacao_sgp.services.grupos_e_permissoes import (
     traduzir_permissoes_sondagem,
 )
-
-_CLAIM_NOME_IDENTIDADE = (
-    "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"  # NOSONAR
+from apps.autorizacao_sgp.services.token_legado import (
+    ConfirmacaoContaIndisponivelError as ConfirmacaoContaIndisponivelError,
 )
-
-
-class ContaInvalidaError(Exception):
-    """O provedor não confirmou uma conta ativa para o ID e o login."""
-
-
-class ConfirmacaoContaIndisponivelError(Exception):
-    """O gateway não forneceu uma confirmação válida."""
-
-
-def _confirmar_conta(id_conta: str, login: str) -> None:
-    """Exige confirmação atual do provedor antes de cada emissão."""
-    base = settings.GATEWAY_MS_URL.rstrip("/")
-    if not base or not settings.API_KEY_GATEWAY_MS:
-        raise ImproperlyConfigured("Configure a integração com o gateway.")
-    try:
-        if not urlsplit(base).path:
-            base += "/identidade-gateway"
-        resposta = httpx.post(
-            f"{base}/api/v1/eol-autenticacao/conta/validar/",
-            json={"id_conta": id_conta, "login": login},
-            headers={
-                settings.API_KEY_GATEWAY_MS_HEADER: settings.API_KEY_GATEWAY_MS
-            },
-            timeout=settings.GATEWAY_MS_TIMEOUT,
-        )
-        resposta.raise_for_status()
-        dados = resposta.json()
-    except (httpx.HTTPError, httpx.InvalidURL, ValueError) as erro:
-        raise ConfirmacaoContaIndisponivelError from erro
-    if resposta.status_code != 200 or not isinstance(dados, dict):
-        raise ConfirmacaoContaIndisponivelError
-    if dados.get("valida") is False:
-        raise ContaInvalidaError
-    if dados.get("valida") is not True:
-        raise ConfirmacaoContaIndisponivelError
+from apps.autorizacao_sgp.services.token_legado import (
+    ContaInvalidaError as ContaInvalidaError,
+)
+from apps.autorizacao_sgp.services.token_legado import (
+    confirmar_conta,
+    gerar_token_legado,
+    obter_configuracao_jwt,
+)
 
 
 def emitir_token_sondagem(
@@ -64,57 +28,39 @@ def emitir_token_sondagem(
     perfil: UUID,
     acessos: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Confirma a conta no gateway e emite o JWT legado da Sondagem.
+    """Confirma a conta e emite o JWT legado da Sondagem.
 
     Args:
         id_conta: Identificador da conta no provedor de identidade.
-        login: Login confirmado junto com o identificador da conta.
+        login: Login confirmado junto ao identificador da conta.
         nome: Nome do usuário incluído no token.
-        rf: Registro funcional do usuário, que pode estar vazio.
-        perfil: UUID do perfil ativo.
-        acessos: Concessões do perfil por recurso e ação ou por módulo
-            e ação numéricos.
+        rf: Registro funcional do usuário, quando disponível.
+        perfil: UUID do perfil solicitado.
+        acessos: Recursos e ações concedidos ao perfil.
 
     Returns:
-        Dicionário com o JWT assinado com HS256 em ``token``, a expiração
-        em UTC (três horas após a emissão) em ``dataExpiracaoToken`` e os
-        códigos de permissão dos módulos 16 e 17 em ``permissoes``.
+        Token assinado, data de expiração em UTC e códigos de
+        permissão referentes aos módulos da Sondagem.
 
     Raises:
-        ContaInvalidaError: Se o gateway indicar que a conta é inválida.
-        ConfirmacaoContaIndisponivelError: Se a consulta ao gateway falhar
-            ou sua resposta for inválida.
-        ImproperlyConfigured: Se faltar a configuração do gateway ou do JWT.
-        ValueError: Se os dados de um acesso impedirem a tradução para o SGP.
+        ContaInvalidaError: Se o gateway indicar conta inválida.
+        ConfirmacaoContaIndisponivelError: Se a confirmação falhar.
+        ImproperlyConfigured: Se faltar configuração de integração
+            ou assinatura.
+        ValueError: Se os acessos não permitirem tradução válida.
         jwt.PyJWTError: Se a assinatura do token falhar.
     """
-    _confirmar_conta(id_conta, login)
-    emissor = settings.EOL_JWT_ISSUER
-    audiencia = settings.EOL_JWT_AUDIENCE
-    chave = settings.EOL_JWT_SIGNING_KEY
-    if not emissor or not audiencia or not chave:
-        raise ImproperlyConfigured(
-            "Configure a assinatura do JWT da Sondagem."
-        )
+    confirmar_conta(id_conta, login)
+
+    configuracao = obter_configuracao_jwt()
+
     permissoes = traduzir_permissoes_sondagem(acessos)
-    inicio = datetime.now(UTC).replace(microsecond=0)
-    expiracao = inicio + timedelta(minutes=180)
-    claims: dict[str, Any] = {
-        _CLAIM_NOME_IDENTIDADE: login,
-        "login": login,
-        "nome": nome,
-        "rf": rf,
-        "perfil": str(perfil),
-        "iss": emissor,
-        "aud": audiencia,
-        "nbf": inicio,
-        "exp": expiracao,
-    }
-    roles = [str(codigo) for codigo in permissoes]
-    if roles:
-        claims["roles"] = roles[0] if len(roles) == 1 else roles
-    return {
-        "token": jwt.encode(claims, chave, algorithm="HS256"),
-        "dataExpiracaoToken": expiracao,
-        "permissoes": permissoes,
-    }
+
+    return gerar_token_legado(
+        login=login,
+        nome=nome,
+        rf=rf,
+        perfil=perfil,
+        permissoes=permissoes,
+        configuracao=configuracao,
+    )

@@ -141,3 +141,161 @@ uma única transação. IDs locais são preservados nas reexecuções.
 
 O campo `codigos_permissoes_sgp` continua aceito no `etl/push-batch` anterior
 para compatibilidade. As demais tabelas SGP devem usar a rota dedicada.
+
+## Emissão do JWT do SGP
+
+`POST /identidade-token/api/v1/token/sgp/` disponibiliza a emissão
+do JWT compatível com o contrato legado de autenticação do SGP.
+
+A chamada exige a API Key do MS-Token no cabeçalho definido por
+`API_KEY_HEADER` e deve ser realizada por consumidores autorizados.
+
+O endpoint recebe os dados de identidade consultados pelo Gateway,
+as concessões do perfil e, opcionalmente, a identificação do
+administrador de suporte.
+
+### Requisição
+
+```http
+POST /identidade-token/api/v1/token/sgp/ HTTP/1.1
+X-API-Key: <chave-do-ms-token>
+Content-Type: application/json
+```
+
+```json
+{
+  "id_conta": "338651b8-fc20-46f2-99e0-cffba99efa91",
+  "login": "1234567",
+  "nome": "USUARIO TESTE",
+  "rf": "1234567",
+  "perfil": "aaaaaaaa-0000-0000-0000-000000000001",
+  "acessos": [
+    {
+      "recurso": {
+        "id": "recurso-10",
+        "atributos": {
+          "coresso_sis_id": ["1000"],
+          "coresso_mod_id": ["10"],
+          "modulo_raiz": ["true"]
+        }
+      },
+      "acoes": ["consultar", "alterar"]
+    }
+  ],
+  "login_adm": "7654321",
+  "nome_adm": "ADMINISTRADOR TESTE"
+}
+```
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id_conta` | Texto | Sim | Identificador da conta no provedor de identidade. |
+| `login` | Texto | Sim | Login recebido pelo Gateway. |
+| `nome` | Texto | Sim | Nome do usuário. |
+| `rf` | Texto | Sim | Identificador recebido do Gateway para composição da claim legada `rf`. Aceita string vazia. |
+| `perfil` | UUID | Sim | GUID original do perfil no CoreSSO. |
+| `acessos` | Lista | Sim | Recursos e ações concedidos ao perfil. |
+| `login_adm` | Texto | Não | Login do administrador de suporte. |
+| `nome_adm` | Texto | Condicional | Nome previamente resolvido pelo Gateway quando houver login administrativo. |
+
+Os acessos utilizam os mesmos formatos aceitos pelo endpoint
+de tradução de permissões.
+
+### Fluxo de emissão
+
+1. Validar os dados recebidos.
+2. Confirmar o identificador e o login da conta no Gateway.
+3. Validar a existência de acessos elegíveis ao SGP.
+4. Traduzir os acessos para os códigos legados utilizando
+   o catálogo local.
+5. Compor as claims obrigatórias e administrativas, quando
+   informadas.
+6. Assinar o JWT utilizando HS256, com validade de 180 minutos.
+7. Retornar o token, a expiração em UTC e os códigos de permissão.
+
+A confirmação da conta utiliza
+`POST /identidade-gateway/api/v1/eol-autenticacao/conta/validar/`.
+
+A emissão utiliza a infraestrutura compartilhada com o JWT da
+Sondagem, preservando as regras específicas de cada contexto.
+
+### Regras de autorização
+
+A tradução considera os módulos do sistema 1000. No formato por
+recurso, somente módulos raiz participam da tradução.
+
+Diferentemente da Sondagem, a emissão do JWT do SGP exige pelo
+menos uma combinação elegível de módulo e ação.
+
+A ausência de acessos elegíveis retorna HTTP 400.
+
+Quando existem acessos elegíveis, mas nenhuma correspondência
+no catálogo local, o JWT é emitido sem roles e a lista de
+permissões permanece vazia.
+
+As permissões são representadas por códigos inteiros, únicos
+e ordenados.
+
+O serviço utiliza as concessões do perfil solicitado, sem
+combinar permissões de outros perfis ou do administrador.
+
+### Claims do JWT legado do SGP
+
+| Claim | Descrição |
+|---|---|
+| `_CLAIM_NOME_IDENTIDADE` | Login informado. |
+| `login` | Login informado pelo consumidor. |
+| `nome` | Nome do usuário. |
+| `rf` | RF recebido do Gateway. |
+| `perfil` | GUID do perfil solicitado. |
+| `roles` | Códigos legados de permissão representados como texto. |
+| `login_adm_suporte` | Login do administrador, quando informado. |
+| `nome_adm_suporte` | Nome do administrador, quando informado o login administrativo. |
+| `iss` | Emissor configurado em `EOL_JWT_ISSUER`. |
+| `aud` | Audiência configurada em `EOL_JWT_AUDIENCE`. |
+| `nbf` | Início da validade do JWT. |
+| `exp` | Expiração do JWT. |
+
+A representação da claim `roles` preserva o comportamento
+do gerador legado:
+
+- Sem permissões: a claim não é adicionada.
+- Uma permissão: a claim contém uma string.
+- Múltiplas permissões: a claim contém uma lista de strings.
+
+Os dados administrativos não modificam as permissões ou a
+identidade do usuário principal.
+
+Quando não houver `login_adm`, as claims administrativas
+são omitidas, mesmo que `nome_adm` seja informado.
+
+### Respostas da emissão SGP
+
+| HTTP | Comportamento |
+|---|---|
+| `200` | JWT emitido com sucesso. |
+| `400` | Dados inválidos, ausência de acessos elegíveis ou erro de tradução. |
+| `401` | API Key ausente ou inválida. |
+| `422` | Conta não confirmada pelo Gateway. |
+| `503` | Falha de confirmação, configuração, consulta ou assinatura. |
+
+Exemplo de resposta de sucesso:
+
+```json
+{
+  "token": "<jwt-assinado>",
+  "dataExpiracaoToken": "2026-12-16T18:00:00Z",
+  "permissoes": [101, 104]
+}
+```
+
+Os códigos de permissão dependem do catálogo sincronizado
+pelo ETL.
+
+Quando a conta não for confirmada, o serviço retorna:
+
+```json
+{
+  "codigo": "conta_invalida"
+}
+```
